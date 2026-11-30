@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Nine squares, each its own path so the fill can cascade in reading order: top row left to
+    right, then the middle row, then the bottom row. Every square starts as an outline and fades
+    its fill in after the previous one; reversing the transition unfills them in reverse order.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="24dp"
+            android:height="24dp"
+            android:viewportWidth="24"
+            android:viewportHeight="24">
+
+            <path
+                android:name="sq_0"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M4,4h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_1"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M10,4h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_2"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M16,4h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_3"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M4,10h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_4"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M10,10h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_5"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M16,10h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_6"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M4,16h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_7"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M10,16h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+            <path
+                android:name="sq_8"
+                android:fillColor="#FF000000"
+                android:fillAlpha="0"
+                android:pathData="M16,16h4v4h-4z"
+                android:strokeColor="#FF000000"
+                android:strokeAlpha="1"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+        </vector>
+    </aapt:attr>
+
+    <target android:name="sq_0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="60"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="60"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="120"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="120"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="180"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="180"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="240"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="240"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_5">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="300"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="300"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_6">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="360"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="360"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_7">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="420"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="420"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="sq_8">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="480"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="220"
+                    android:startOffset="480"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

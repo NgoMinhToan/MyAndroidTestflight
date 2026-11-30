@@ -1,10 +1,8 @@
 package dev.minhtoan.mytestflight.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -17,6 +15,10 @@ import dev.minhtoan.mytestflight.R
  * Material 3 bottom navigation for the app's top-level destinations. Colors, indicator,
  * label typography and window insets all come from the theme, so the bar stays consistent
  * with every other Material 3 surface in the app.
+ *
+ * Each icon is an [AnimatedImageVector] resource: the apps grid fills square by square and the
+ * gear turns a full clockwise rotation while turning solid. Deselecting a destination replays
+ * the same timeline in reverse, so the gear turns back and the squares empty in reverse order.
  */
 @Composable
 fun FriendlyNavigationBar(
@@ -32,9 +34,9 @@ fun FriendlyNavigationBar(
             selected = appsSelected,
             onClick = onSelectApps,
             icon = {
-                Icon(
-                    imageVector = if (appsSelected) Icons.Filled.Apps else Icons.Outlined.Apps,
-                    contentDescription = null,
+                AnimatedNavIcon(
+                    selected = appsSelected,
+                    drawableRes = R.drawable.ic_nav_apps_animated,
                 )
             },
             label = {
@@ -45,13 +47,9 @@ fun FriendlyNavigationBar(
             selected = settingsSelected,
             onClick = onSelectSettings,
             icon = {
-                Icon(
-                    imageVector = if (settingsSelected) {
-                        Icons.Filled.Settings
-                    } else {
-                        Icons.Outlined.Settings
-                    },
-                    contentDescription = null,
+                AnimatedNavIcon(
+                    selected = settingsSelected,
+                    drawableRes = R.drawable.ic_nav_settings_animated,
                 )
             },
             label = {
@@ -59,4 +57,13 @@ fun FriendlyNavigationBar(
             },
         )
     }
+}
+
+@Composable
+private fun AnimatedNavIcon(selected: Boolean, drawableRes: Int) {
+    val image = AnimatedImageVector.animatedVectorResource(drawableRes)
+    Icon(
+        painter = rememberAnimatedVectorPainter(image, atEnd = selected),
+        contentDescription = null,
+    )
 }
