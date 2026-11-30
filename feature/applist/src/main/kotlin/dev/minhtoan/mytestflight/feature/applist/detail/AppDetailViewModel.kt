@@ -11,6 +11,7 @@ import dev.minhtoan.mytestflight.domain.repository.InstalledAppRepository
 import dev.minhtoan.mytestflight.domain.settings.ServerSettingsRepository
 import dev.minhtoan.mytestflight.domain.usecase.GetAppDetailUseCase
 import dev.minhtoan.mytestflight.domain.usecase.OpenAppUseCase
+import dev.minhtoan.mytestflight.domain.usecase.UninstallAppUseCase
 import dev.minhtoan.mytestflight.feature.applist.R
 import dev.minhtoan.mytestflight.feature.applist.install.InstallCoordinator
 import dev.minhtoan.mytestflight.feature.applist.install.InstallEvent
@@ -37,6 +38,7 @@ class AppDetailViewModel @Inject constructor(
     private val installCoordinator: InstallCoordinator,
     private val installedRepository: InstalledAppRepository,
     private val openApp: OpenAppUseCase,
+    private val uninstallApp: UninstallAppUseCase,
     serverSettings: ServerSettingsRepository,
 ) : ViewModel() {
 
@@ -45,8 +47,8 @@ class AppDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AppDetailUiState(appId = appId))
     val uiState: StateFlow<AppDetailUiState> = _uiState.asStateFlow()
 
-    private val _openErrors = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
-    val openErrors: SharedFlow<UiText> = _openErrors.asSharedFlow()
+    private val _actionErrors = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val actionErrors: SharedFlow<UiText> = _actionErrors.asSharedFlow()
 
     val installState: StateFlow<InstallState> = installCoordinator.state
     val events: SharedFlow<InstallEvent> = installCoordinator.events
@@ -74,7 +76,15 @@ class AppDetailViewModel @Inject constructor(
         val packageName = _uiState.value.details?.app?.packageName ?: return
         if (openApp(packageName)) return
         viewModelScope.launch {
-            _openErrors.emit(UiText.Res(R.string.open_app_failed))
+            _actionErrors.emit(UiText.Res(R.string.open_app_failed))
+        }
+    }
+
+    fun uninstall() {
+        val packageName = _uiState.value.details?.app?.packageName ?: return
+        if (uninstallApp(packageName)) return
+        viewModelScope.launch {
+            _actionErrors.emit(UiText.Res(R.string.uninstall_app_failed))
         }
     }
 

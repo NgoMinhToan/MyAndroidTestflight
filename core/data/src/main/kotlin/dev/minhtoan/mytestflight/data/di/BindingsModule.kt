@@ -3,6 +3,7 @@ package dev.minhtoan.mytestflight.data.di
 import dev.minhtoan.mytestflight.data.device.AndroidDeviceProfileProvider
 import dev.minhtoan.mytestflight.data.installer.ApkInstallerImpl
 import dev.minhtoan.mytestflight.data.installer.IntentAppLauncher
+import dev.minhtoan.mytestflight.data.installer.IntentAppUninstaller
 import dev.minhtoan.mytestflight.data.installed.PackageManagerInstalledAppRepository
 import dev.minhtoan.mytestflight.data.repository.AppRepositoryImpl
 import dev.minhtoan.mytestflight.data.settings.ServerSettingsRepositoryImpl
@@ -14,6 +15,7 @@ import dev.minhtoan.mytestflight.data.update.UpdateRepositoryImpl
 import dev.minhtoan.mytestflight.domain.device.DeviceProfileProvider
 import dev.minhtoan.mytestflight.domain.installer.ApkInstaller
 import dev.minhtoan.mytestflight.domain.installer.AppLauncher
+import dev.minhtoan.mytestflight.domain.installer.AppUninstaller
 import dev.minhtoan.mytestflight.domain.repository.AppRepository
 import dev.minhtoan.mytestflight.domain.repository.InstalledAppRepository
 import dev.minhtoan.mytestflight.domain.settings.ServerSettingsRepository
@@ -41,6 +43,10 @@ abstract class BindingsModule {
     @Binds
     @Singleton
     abstract fun bindAppLauncher(impl: IntentAppLauncher): AppLauncher
+
+    @Binds
+    @Singleton
+    abstract fun bindAppUninstaller(impl: IntentAppUninstaller): AppUninstaller
 
     @Binds
     @Singleton

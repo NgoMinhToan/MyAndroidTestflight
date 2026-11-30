@@ -31,4 +31,15 @@ data class AppDetailModel(
         installed = installed,
         action = InstallActionResolver.resolve(actionVersion, actionAvailability, installed),
     )
+
+    /**
+     * Whether the copy installed on this device is [version]. The version code is authoritative;
+     * the version name is the fallback for packages that report no meaningful code.
+     */
+    fun isInstalledVersion(version: AppVersion): Boolean {
+        val installedCopy = installed ?: return false
+        if (version.versionCode.toLong() == installedCopy.versionCode) return true
+        return !installedCopy.versionName.isNullOrBlank() &&
+            installedCopy.versionName == version.versionName
+    }
 }

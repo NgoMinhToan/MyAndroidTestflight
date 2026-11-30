@@ -8,6 +8,7 @@ import dev.minhtoan.mytestflight.domain.device.DeviceProfileProvider
 import dev.minhtoan.mytestflight.domain.error.AppError
 import dev.minhtoan.mytestflight.domain.installer.ApkInstaller
 import dev.minhtoan.mytestflight.domain.installer.AppLauncher
+import dev.minhtoan.mytestflight.domain.installer.AppUninstaller
 import dev.minhtoan.mytestflight.domain.installer.InstallAction
 import dev.minhtoan.mytestflight.domain.installer.InstallStatus
 import dev.minhtoan.mytestflight.domain.model.ApkArtifact
@@ -22,6 +23,7 @@ import dev.minhtoan.mytestflight.domain.settings.ServerUrlValidation
 import dev.minhtoan.mytestflight.domain.usecase.GetAppDetailUseCase
 import dev.minhtoan.mytestflight.domain.usecase.InstallAppUseCase
 import dev.minhtoan.mytestflight.domain.usecase.OpenAppUseCase
+import dev.minhtoan.mytestflight.domain.usecase.UninstallAppUseCase
 import dev.minhtoan.mytestflight.feature.applist.detail.AppDetailViewModel
 import dev.minhtoan.mytestflight.feature.applist.install.InstallCoordinator
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -169,6 +171,20 @@ class AppDetailViewModelTest {
         assertEquals(InstallAction.Open, viewModel.uiState.value.model?.action)
     }
 
+    @Test
+    fun `uninstall requests the system uninstaller for the package`() = runTest {
+        val uninstaller = FakeAppUninstaller()
+        val viewModel = createViewModel(
+            repository = FakeAppRepository(Result.success(details)),
+            uninstaller = uninstaller,
+        )
+        runCurrent()
+
+        viewModel.uninstall()
+
+        assertEquals(listOf("com.demo"), uninstaller.calls)
+    }
+
     private fun TestScope.createViewModel(
         repository: AppRepository,
         settings: ServerSettingsRepository = FakeServerSettings(),
@@ -177,6 +193,7 @@ class AppDetailViewModelTest {
         ),
         installedRepository: FakeInstalledAppRepository = FakeInstalledAppRepository(emptyMap()),
         launcher: AppLauncher = FakeAppLauncher(),
+        uninstaller: AppUninstaller = FakeAppUninstaller(),
     ): AppDetailViewModel {
         val coordinator = InstallCoordinator(InstallAppUseCase(installer), backgroundScope)
         return AppDetailViewModel(
@@ -189,6 +206,7 @@ class AppDetailViewModelTest {
             installCoordinator = coordinator,
             installedRepository = installedRepository,
             openApp = OpenAppUseCase(launcher),
+            uninstallApp = UninstallAppUseCase(uninstaller),
             serverSettings = settings,
         )
     }
@@ -228,6 +246,15 @@ class AppDetailViewModelTest {
 
     private class FakeAppLauncher : AppLauncher {
         override fun open(packageName: String): Boolean = true
+    }
+
+    private class FakeAppUninstaller : AppUninstaller {
+        val calls = mutableListOf<String>()
+
+        override fun uninstall(packageName: String): Boolean {
+            calls += packageName
+            return true
+        }
     }
 
     private class FakeInstaller(
