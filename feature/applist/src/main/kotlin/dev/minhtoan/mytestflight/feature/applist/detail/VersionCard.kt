@@ -2,6 +2,7 @@ package dev.minhtoan.mytestflight.feature.applist.detail
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,9 +42,12 @@ fun VersionCard(
     version: AppVersion,
     build: ResolvedBuild?,
     isLatest: Boolean,
+    isInstalled: Boolean,
     rowInstall: InstallState?,
     installBusy: Boolean,
     onInstall: (ResolvedBuild) -> Unit,
+    onLaunch: () -> Unit,
+    onUninstall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sizeText = rememberShortFileSize(build?.artifact?.sizeBytes ?: version.sizeBytes)
@@ -121,31 +125,64 @@ fun VersionCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Spacer(Modifier.weight(1f))
-                    InstallPill(
-                        label = if (build != null) {
-                            stringResource(R.string.detail_install_this_version)
-                        } else {
-                            stringResource(R.string.unsupported_build)
-                        },
-                        state = rowInstall,
-                        installBusy = installBusy,
-                        enabled = build != null,
-                        onClick = { build?.let(onInstall) },
-                        idleContainerColor = TestflightColors.Cream,
-                        idleContentColor = TestflightColors.Navy,
-                        textStyle = FriendlyType.VersionPillLabel,
-                        contentDescription = if (build != null) {
-                            stringResource(
-                                R.string.detail_install_version_content_description,
+                    if (isInstalled) {
+                        InstallPill(
+                            label = stringResource(R.string.open),
+                            state = null,
+                            installBusy = installBusy,
+                            enabled = true,
+                            onClick = onLaunch,
+                            idleContainerColor = TestflightColors.Navy,
+                            idleContentColor = TestflightColors.White,
+                            textStyle = FriendlyType.VersionPillLabel,
+                            contentDescription = stringResource(
+                                R.string.open_content_description,
                                 appName,
-                                version.versionName,
-                            )
-                        } else {
-                            stringResource(R.string.unsupported_content_description, appName)
-                        },
-                    )
+                            ),
+                        )
+                        InstallPill(
+                            label = stringResource(R.string.uninstall),
+                            state = null,
+                            installBusy = installBusy,
+                            enabled = true,
+                            onClick = onUninstall,
+                            idleContainerColor = TestflightColors.Cream,
+                            idleContentColor = TestflightColors.Navy,
+                            textStyle = FriendlyType.VersionPillLabel,
+                            contentDescription = stringResource(
+                                R.string.uninstall_content_description,
+                                appName,
+                            ),
+                        )
+                    } else {
+                        InstallPill(
+                            label = if (build != null) {
+                                stringResource(R.string.install)
+                            } else {
+                                stringResource(R.string.unsupported_build)
+                            },
+                            state = rowInstall,
+                            installBusy = installBusy,
+                            enabled = build != null,
+                            onClick = { build?.let(onInstall) },
+                            idleContainerColor = TestflightColors.Cream,
+                            idleContentColor = TestflightColors.Navy,
+                            textStyle = FriendlyType.VersionPillLabel,
+                            contentDescription = if (build != null) {
+                                stringResource(
+                                    R.string.detail_install_version_content_description,
+                                    appName,
+                                    version.versionName,
+                                )
+                            } else {
+                                stringResource(R.string.unsupported_content_description, appName)
+                            },
+                        )
+                    }
                 }
             }
             if (rowInstall != null && rowInstall.progress != null) {

@@ -122,6 +122,7 @@ fun AppDetailScreen(
     onRetry: () -> Unit,
     onInstall: (ResolvedBuild) -> Unit,
     onLaunchApp: () -> Unit,
+    onUninstall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val model = uiState.model
@@ -211,6 +212,7 @@ fun AppDetailScreen(
                 installState = installState,
                 onInstall = onInstall,
                 onLaunchApp = onLaunchApp,
+                onUninstall = onUninstall,
             )
             SheetSurface(
                 modifier = Modifier.weight(1f),
@@ -225,6 +227,8 @@ fun AppDetailScreen(
                         model = model,
                         installState = installState,
                         onInstall = onInstall,
+                        onLaunchApp = onLaunchApp,
+                        onUninstall = onUninstall,
                     )
 
                     uiState.isLoading -> Box(
@@ -292,6 +296,7 @@ private fun DetailHeader(
     installState: InstallState,
     onInstall: (ResolvedBuild) -> Unit,
     onLaunchApp: () -> Unit,
+    onUninstall: () -> Unit,
 ) {
     val app = model?.details?.app
     val appName = app?.name ?: ""
@@ -319,6 +324,7 @@ private fun DetailHeader(
     val showSecondaryOpen = model != null &&
         model.installed != null &&
         model.action != InstallAction.Open
+    val showUninstall = model?.installed != null
     val onPrimaryClick: () -> Unit = {
         val current = model
         if (current != null) {
@@ -489,6 +495,24 @@ private fun DetailHeader(
                 } else {
                     Spacer(Modifier)
                 }
+                if (showUninstall) {
+                    HeaderActionChip(
+                        label = stringResource(R.string.uninstall),
+                        state = null,
+                        solid = false,
+                        enabled = true,
+                        onClick = onUninstall,
+                        contentDescription = stringResource(
+                            R.string.uninstall_content_description,
+                            appName,
+                        ),
+                        modifier = Modifier.graphicsLayer {
+                            alpha = headerContentAlpha * (1f - progress())
+                        },
+                    )
+                } else {
+                    Spacer(Modifier)
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -503,6 +527,7 @@ private fun DetailHeader(
             )
             val primaryAction = measurables[6].measure(loose)
             val secondaryAction = measurables[7].measure(loose)
+            val tertiaryAction = measurables[8].measure(loose)
 
             val rowHeight = 44.dp.roundToPx()
             val bottomPadding = 6.dp.roundToPx()
@@ -549,7 +574,11 @@ private fun DetailHeader(
             val expandedPackageY = expandedNameY + name.height + gapNamePackage
             val expandedTagsY = expandedPackageY + packageText.height + gapPackageTags
             val expandedActionsY = expandedTagsY + tags.height + gapTagsActions
-            val actionRowHeight = maxOf(primaryAction.height, secondaryAction.height)
+            val actionRowHeight = maxOf(
+                primaryAction.height,
+                secondaryAction.height,
+                tertiaryAction.height,
+            )
             val expandedHeight = expandedActionsY + actionRowHeight + bottomPadding
             val collapsedHeight = rowHeight + bottomPadding
             val height = (
@@ -574,6 +603,12 @@ private fun DetailHeader(
             val secondaryX = primaryAction.width + gapActions
             val secondaryY = expandedActionsY +
                 (actionRowHeight - secondaryAction.height) / 2f
+            // When Open is hidden its slot collapses to zero width, so Uninstall still sits
+            // directly beside the primary chip.
+            val tertiaryX = secondaryX + secondaryAction.width +
+                if (secondaryAction.width > 0) gapActions else 0
+            val tertiaryY = expandedActionsY +
+                (actionRowHeight - tertiaryAction.height) / 2f
 
             layout(constraints.maxWidth, height) {
                 back.place(0, (rowHeight - back.height) / 2)
@@ -587,6 +622,7 @@ private fun DetailHeader(
                 tags.place(0, expandedTagsY)
                 primaryAction.place(actionX.roundToInt(), actionY.roundToInt())
                 secondaryAction.place(secondaryX, secondaryY.roundToInt())
+                tertiaryAction.place(tertiaryX, tertiaryY.roundToInt())
             }
         }
     }
@@ -697,6 +733,8 @@ private fun DetailContent(
     model: AppDetailModel,
     installState: InstallState,
     onInstall: (ResolvedBuild) -> Unit,
+    onLaunchApp: () -> Unit,
+    onUninstall: () -> Unit,
 ) {
     val details = model.details
     val latestName = details.app.latestVersion?.versionName
@@ -756,11 +794,14 @@ private fun DetailContent(
                     version = version,
                     build = versionsByName[version.versionName]?.build,
                     isLatest = version.versionName == latestName,
+                    isInstalled = model.isInstalledVersion(version),
                     rowInstall = installState.takeIf {
                         it.appId == details.app.id && it.versionName == version.versionName
                     },
                     installBusy = installState.isActive,
                     onInstall = onInstall,
+                    onLaunch = onLaunchApp,
+                    onUninstall = onUninstall,
                 )
             }
         }
@@ -780,6 +821,15 @@ private val previewVersion = AppVersion(
     downloadPath = "/api/v1/apps/crm/versions/1.4.2/download",
 )
 
+private val previewInstalledVersion = previewVersion.copy(
+    versionName = "1.4.1",
+    versionCode = 141,
+    releaseNotes = "Adds the opportunity table.",
+    publishedAt = "2026-11-05T08:00:00.000Z",
+    sizeBytes = 7_100_416L,
+    downloadPath = "/api/v1/apps/crm/versions/1.4.1/download",
+)
+
 private val previewApp = TestApp(
     id = "crm",
     name = "Internal CRM",
@@ -788,7 +838,7 @@ private val previewApp = TestApp(
     latestVersion = previewVersion,
     description = "Manage customers, deals and the sales team's daily activity.",
     developer = "Platform Team",
-    versionCount = 1,
+    versionCount = 2,
 )
 
 private val previewArtifact = ApkArtifact(
@@ -798,8 +848,16 @@ private val previewArtifact = ApkArtifact(
     downloadPath = "${previewVersion.downloadPath}?abi=arm64-v8a",
 )
 
+private val previewInstalledArtifact = previewArtifact.copy(
+    sizeBytes = previewInstalledVersion.sizeBytes,
+    downloadPath = "${previewInstalledVersion.downloadPath}?abi=arm64-v8a",
+)
+
 private val previewModel = AppDetailModel(
-    details = AppDetails(app = previewApp, versions = listOf(previewVersion)),
+    details = AppDetails(
+        app = previewApp,
+        versions = listOf(previewVersion, previewInstalledVersion),
+    ),
     installed = InstalledApp(packageName = "com.company.crm", versionCode = 141),
     headerBuild = ResolvedBuild(previewVersion, previewArtifact),
     actionVersion = previewVersion,
@@ -807,6 +865,10 @@ private val previewModel = AppDetailModel(
     action = InstallAction.Update,
     versions = listOf(
         VersionState(previewVersion, BuildAvailability.Available(previewArtifact)),
+        VersionState(
+            previewInstalledVersion,
+            BuildAvailability.Available(previewInstalledArtifact),
+        ),
     ),
 )
 
@@ -832,6 +894,7 @@ private fun AppDetailPreview() {
             onRetry = {},
             onInstall = { _ -> },
             onLaunchApp = {},
+            onUninstall = {},
         )
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,20 +43,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -112,6 +117,7 @@ fun AppListScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val visibleEntries = remember(uiState.apps, uiState.resolutions, uiState.query) {
         filterApps(uiState.apps, uiState.query)
             .mapNotNull { app -> uiState.resolutions[app.id] }
@@ -153,6 +159,7 @@ fun AppListScreen(
     val installBusy = installState.isActive
     var headerOffsetPx by remember { mutableFloatStateOf(0f) }
     var headerFullHeightPx by remember { mutableFloatStateOf(0f) }
+    var searchFocused by remember { mutableStateOf(false) }
     LaunchedEffect(stateKey) {
         if (stateKey != ListStateKey.Content) {
             headerOffsetPx = 0f
@@ -214,10 +221,32 @@ fun AppListScreen(
             }
         }
     }
+    // Focusing the search field collapses the hero the way scrolling up would; leaving the
+    // field brings it back.
+    LaunchedEffect(searchFocused, headerFullHeightPx) {
+        val max = headerFullHeightPx
+        if (max <= 0f) return@LaunchedEffect
+        val target = if (searchFocused) max else 0f
+        if (headerOffsetPx == target) return@LaunchedEffect
+        animate(
+            initialValue = headerOffsetPx,
+            targetValue = target,
+            animationSpec = spring(
+                dampingRatio = 0.9f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        ) { value, _ -> headerOffsetPx = value.coerceIn(0f, max) }
+        headerOffsetPx = target
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
+            // Taps on empty space clear the search focus; child clickables consume their taps
+            // first, so this only fires when nothing else handled the gesture.
+            .pointerInput(focusManager) {
+                detectTapGestures { focusManager.clearFocus() }
+            }
             .background(TestflightColors.Coral),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -228,6 +257,7 @@ fun AppListScreen(
                 collapseOffsetPx = { headerOffsetPx },
                 onCollapsibleHeight = { headerFullHeightPx = it.toFloat() },
                 onQueryChange = onQueryChange,
+                onSearchFocusChanged = { searchFocused = it },
             )
             SheetSurface(
                 modifier = Modifier.weight(1f),
@@ -358,6 +388,7 @@ private fun ListHero(
     collapseOffsetPx: () -> Float,
     onCollapsibleHeight: (Int) -> Unit,
     onQueryChange: (String) -> Unit,
+    onSearchFocusChanged: (Boolean) -> Unit,
 ) {
     var fullHeightPx by remember { mutableFloatStateOf(0f) }
 
@@ -415,6 +446,7 @@ private fun ListHero(
         SearchField(
             query = query,
             onQueryChange = onQueryChange,
+            onFocusChange = onSearchFocusChanged,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
         Spacer(Modifier.height(14.dp))
@@ -433,6 +465,7 @@ private fun Modifier.collapseVertically(offsetPx: () -> Float): Modifier = layou
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
+    onFocusChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberSyncedTextFieldState(query, onQueryChange)
@@ -440,7 +473,8 @@ private fun SearchField(
         state = state,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .onFocusChanged { onFocusChange(it.hasFocus) },
         textStyle = FriendlyType.SearchText.copy(color = TestflightColors.Navy),
         placeholder = {
             Text(

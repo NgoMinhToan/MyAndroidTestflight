@@ -33,7 +33,7 @@ fun AppDetailRoute(onBack: () -> Unit) {
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.openErrors.collect { message ->
+        viewModel.actionErrors.collect { message ->
             snackbarHostState.showSnackbar(message.asString(context))
         }
     }
@@ -50,5 +50,6 @@ fun AppDetailRoute(onBack: () -> Unit) {
         onRetry = viewModel::retry,
         onInstall = viewModel::install,
         onLaunchApp = viewModel::launchApp,
+        onUninstall = viewModel::uninstall,
     )
 }
