@@ -73,6 +73,32 @@ and downloads resolve the version's `downloadPath` against it when the install s
 
 `local.properties` must also contain `sdk.dir` for local builds.
 
+## Deep links
+
+| Link | Opens |
+|---|---|
+| `testflight://apps/<appId>` | the app's detail screen, with its builds and install button |
+| `testflight://` | MyTestflight, wherever the user left it |
+
+`<appId>` is the catalog id, by default the package name (`testflight://apps/com.company.crm`).
+Query and fragment are ignored; an unknown path or malformed id only opens MyTestflight. A link never
+installs anything or changes the server URL: the app is looked up on the server set in Settings.
+
+**Sending an install link from another project (chat, CI, Claude):** many chats do not make
+`testflight://` tappable, so send the server's https page, which redirects to the deep link and
+offers the APK as a fallback:
+
+```markdown
+[Mở trong MyTestflight](https://<server>/open/apps/<appId>)
+[Tải APK](https://<server>/api/v1/apps/<appId>/versions/<versionName>/download)
+```
+
+The MCP connector returns these ready to use as `links.openInApp`, `links.deepLink` and
+`links.install`. Deep links need MyTestflight 0.4.0+; the https page needs a MyTestflightServer that
+serves `/open`.
+
+Test on a device: `adb shell am start -a android.intent.action.VIEW -d testflight://apps/com.company.crm`
+
 ## Install flow
 
 1. `canRequestPackageInstalls()` is checked first; if denied, the app opens

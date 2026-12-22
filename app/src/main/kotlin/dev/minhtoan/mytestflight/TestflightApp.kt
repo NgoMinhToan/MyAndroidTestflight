@@ -23,7 +23,11 @@ import dev.minhtoan.mytestflight.navigation.Routes
 import dev.minhtoan.mytestflight.navigation.TestflightNavHost
 
 @Composable
-fun TestflightApp() {
+fun TestflightApp(
+    /** App to open from a deep link; `null` when there is nothing to open. */
+    deepLinkAppId: String? = null,
+    onDeepLinkHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -77,6 +81,14 @@ fun TestflightApp() {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         )
+        // Composed after the NavHost, which sets the graph this navigation needs.
+        LaunchedEffect(deepLinkAppId) {
+            val appId = deepLinkAppId ?: return@LaunchedEffect
+            // Always a fresh detail entry above the catalog: a link usually announces a new
+            // build, so an already open detail screen must reload.
+            navController.navigate(Routes.appDetail(appId)) { popUpTo(Routes.Apps) }
+            onDeepLinkHandled()
+        }
     }
 }
 
