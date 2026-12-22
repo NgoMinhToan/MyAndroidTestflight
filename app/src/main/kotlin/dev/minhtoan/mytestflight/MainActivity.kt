@@ -14,14 +14,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.domain.update.UpdateController
+import dev.minhtoan.mytestflight.navigation.deepLinkAppId
 import dev.minhtoan.mytestflight.update.AppForegroundTracker
 import dev.minhtoan.mytestflight.update.UpdateDialogHost
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -31,6 +35,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var foregroundTracker: AppForegroundTracker
+
+    /** App id from a `testflight://apps/<appId>` link that navigation has not opened yet. */
+    private val pendingAppId = MutableStateFlow<String?>(null)
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -46,12 +53,18 @@ class MainActivity : ComponentActivity() {
             ),
         )
         handleUpdateIntent(intent)
+        // A recreated activity restores its own back stack; replaying the link would undo it.
+        if (savedInstanceState == null) handleDeepLink(intent)
         requestNotificationPermission()
 
         setContent {
             MyTestflightTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    TestflightApp()
+                    val deepLinkAppId by pendingAppId.collectAsStateWithLifecycle()
+                    TestflightApp(
+                        deepLinkAppId = deepLinkAppId,
+                        onDeepLinkHandled = { pendingAppId.value = null },
+                    )
                     UpdateDialogHost(updateController)
                 }
             }
@@ -62,6 +75,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleUpdateIntent(intent)
+        handleDeepLink(intent)
     }
 
     override fun onStart() {
@@ -87,6 +101,13 @@ class MainActivity : ComponentActivity() {
                 updateController.showDialog()
             }
         }
+    }
+
+    private fun handleDeepLink(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        // Reopening from Recents redelivers the original intent; the user did not tap the link.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        pendingAppId.value = deepLinkAppId(intent.dataString)
     }
 
     private fun requestNotificationPermission() {
