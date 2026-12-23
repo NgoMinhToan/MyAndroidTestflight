@@ -9,6 +9,9 @@ import dev.minhtoan.mytestflight.data.repository.AppRepositoryImpl
 import dev.minhtoan.mytestflight.data.settings.ServerSettingsRepositoryImpl
 import dev.minhtoan.mytestflight.data.settings.ServerUrlStore
 import dev.minhtoan.mytestflight.data.settings.SharedPreferencesServerUrlStore
+import dev.minhtoan.mytestflight.data.settings.SharedPreferencesThemeModeStore
+import dev.minhtoan.mytestflight.data.settings.ThemeModeStore
+import dev.minhtoan.mytestflight.data.settings.ThemeSettingsRepositoryImpl
 import dev.minhtoan.mytestflight.data.update.PackageManagerAppInfoProvider
 import dev.minhtoan.mytestflight.data.update.SharedPreferencesUpdateLocalStore
 import dev.minhtoan.mytestflight.data.update.UpdateRepositoryImpl
@@ -19,6 +22,7 @@ import dev.minhtoan.mytestflight.domain.installer.AppUninstaller
 import dev.minhtoan.mytestflight.domain.repository.AppRepository
 import dev.minhtoan.mytestflight.domain.repository.InstalledAppRepository
 import dev.minhtoan.mytestflight.domain.settings.ServerSettingsRepository
+import dev.minhtoan.mytestflight.domain.settings.ThemeSettingsRepository
 import dev.minhtoan.mytestflight.domain.update.AppInfoProvider
 import dev.minhtoan.mytestflight.domain.update.UpdateLocalStore
 import dev.minhtoan.mytestflight.domain.update.UpdateRepository
@@ -69,6 +73,16 @@ abstract class BindingsModule {
     abstract fun bindServerSettingsRepository(
         impl: ServerSettingsRepositoryImpl,
     ): ServerSettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindThemeModeStore(impl: SharedPreferencesThemeModeStore): ThemeModeStore
+
+    @Binds
+    @Singleton
+    abstract fun bindThemeSettingsRepository(
+        impl: ThemeSettingsRepositoryImpl,
+    ): ThemeSettingsRepository
 
     @Binds
     @Singleton

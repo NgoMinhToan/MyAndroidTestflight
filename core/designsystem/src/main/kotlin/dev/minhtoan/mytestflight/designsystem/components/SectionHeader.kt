@@ -12,8 +12,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 
 @Composable
 fun SectionHeader(
@@ -30,7 +30,7 @@ fun SectionHeader(
         Text(
             text = title,
             style = FriendlyType.SheetSection,
-            color = TestflightColors.Navy,
+            color = MyTestflightTheme.colors.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -40,7 +40,7 @@ fun SectionHeader(
             Text(
                 text = trailing,
                 style = FriendlyType.Meta,
-                color = TestflightColors.Muted,
+                color = MyTestflightTheme.colors.muted,
                 maxLines = 1,
             )
         }

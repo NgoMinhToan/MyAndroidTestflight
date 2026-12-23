@@ -81,7 +81,6 @@ import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyDimens
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.designsystem.tokens.JakartaSans
 import dev.minhtoan.mytestflight.designsystem.tokens.PillShape
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.domain.apk.BuildAvailability
 import dev.minhtoan.mytestflight.domain.apk.ResolvedBuild
 import dev.minhtoan.mytestflight.domain.installer.InstallAction
@@ -130,8 +129,8 @@ fun AppDetailScreen(
     // The id arrives with navigation, so the accent is correct on the first frame instead of
     // sweeping from the default coral once the app payload lands.
     val accent = uiState.appId.takeIf { it.isNotBlank() }
-        ?.let(AppAccentPalette::colorFor)
-        ?: TestflightColors.Coral
+        ?.let { MyTestflightTheme.colors.heroFor(AppAccentPalette.colorFor(it)) }
+        ?: MyTestflightTheme.colors.hero
     // Saved so switching tabs and coming back restores the header without replaying motion.
     var headerProgress by rememberSaveable { mutableStateOf(0f) }
     var collapseRangePx by remember { mutableFloatStateOf(1f) }
@@ -242,8 +241,8 @@ fun AppDetailScreen(
                             actions = {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(28.dp),
-                                    color = TestflightColors.CoralStrong,
-                                    trackColor = TestflightColors.Cream,
+                                    color = MyTestflightTheme.colors.brand,
+                                    trackColor = MyTestflightTheme.colors.soft,
                                     strokeWidth = 3.dp,
                                 )
                             },
@@ -358,7 +357,7 @@ private fun DetailHeader(
                 Text(
                     text = developerLabel.uppercase(Locale.getDefault()),
                     style = FriendlyType.DetailOverline,
-                    color = TestflightColors.Navy.copy(alpha = 0.6f),
+                    color = MyTestflightTheme.colors.ink.copy(alpha = 0.6f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.graphicsLayer {
@@ -374,7 +373,7 @@ private fun DetailHeader(
                             )
                             clip = true
                         }
-                        .background(TestflightColors.White.copy(alpha = 0.65f)),
+                        .background(MyTestflightTheme.colors.heroOverlay(0.65f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -384,7 +383,7 @@ private fun DetailHeader(
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = EXPANDED_ICON_LETTER_SP.sp,
                         ),
-                        color = TestflightColors.Navy.copy(alpha = 0.85f),
+                        color = MyTestflightTheme.colors.ink.copy(alpha = 0.85f),
                         modifier = Modifier.graphicsLayer {
                             val scale = iconLetterScaleAt(progress())
                             scaleX = scale
@@ -408,7 +407,7 @@ private fun DetailHeader(
                 Text(
                     text = appName.ifEmpty { " " },
                     style = FriendlyType.DetailTitle,
-                    color = TestflightColors.Navy,
+                    color = MyTestflightTheme.colors.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     // Scale one fixed text layout instead of animating fontSize: the glyphs
@@ -429,7 +428,7 @@ private fun DetailHeader(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 10.sp,
                     ),
-                    color = TestflightColors.Navy.copy(alpha = 0.62f),
+                    color = MyTestflightTheme.colors.ink.copy(alpha = 0.62f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.graphicsLayer {
@@ -635,12 +634,12 @@ private fun BackButton(onBack: () -> Unit) {
         modifier = Modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(TestflightColors.White.copy(alpha = 0.6f))
+            .background(MyTestflightTheme.colors.heroOverlay(0.6f))
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(
                     bounded = true,
-                    color = TestflightColors.Navy,
+                    color = MyTestflightTheme.colors.ink,
                 ),
                 role = Role.Button,
                 onClick = onBack,
@@ -650,7 +649,7 @@ private fun BackButton(onBack: () -> Unit) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(R.string.detail_back_content_description),
-            tint = TestflightColors.Navy,
+            tint = MyTestflightTheme.colors.ink,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -661,13 +660,13 @@ private fun HeaderTag(text: String, solid: Boolean) {
     Text(
         text = text,
         style = FriendlyType.DetailTag,
-        color = if (solid) TestflightColors.White else TestflightColors.Navy.copy(alpha = 0.8f),
+        color = if (solid) MyTestflightTheme.colors.onSolid else MyTestflightTheme.colors.ink.copy(alpha = 0.8f),
         maxLines = 1,
         modifier = Modifier
             .clip(PillShape)
             .background(
-                if (solid) TestflightColors.Navy
-                else TestflightColors.White.copy(alpha = 0.55f),
+                if (solid) MyTestflightTheme.colors.solid
+                else MyTestflightTheme.colors.heroOverlay(0.55f),
             )
             .padding(horizontal = 10.dp, vertical = 5.dp),
     )
@@ -697,14 +696,14 @@ private fun HeaderActionChip(
         else -> label
     }
     val container = when {
-        !enabled -> TestflightColors.Navy.copy(alpha = 0.35f)
-        solid -> TestflightColors.Navy
-        else -> TestflightColors.White.copy(alpha = 0.55f)
+        !enabled -> MyTestflightTheme.colors.heroDisabledFill
+        solid -> MyTestflightTheme.colors.solid
+        else -> MyTestflightTheme.colors.heroOverlay(0.55f)
     }
     val content = when {
-        !enabled -> TestflightColors.White.copy(alpha = 0.7f)
-        solid -> TestflightColors.White
-        else -> TestflightColors.Navy.copy(alpha = 0.8f)
+        !enabled -> MyTestflightTheme.colors.heroDisabledText
+        solid -> MyTestflightTheme.colors.onSolid
+        else -> MyTestflightTheme.colors.ink.copy(alpha = 0.8f)
     }
     Text(
         text = text,
@@ -747,8 +746,11 @@ private fun DetailContent(
         modifier = Modifier
             .fillMaxSize()
             // Content sliding under the handle dissolves into the sheet instead of being
-            // sliced by the white gap above it.
-            .sheetTopFade(scrollOffsetPx = { scrollState.value.toFloat() }),
+            // sliced by the gap above it.
+            .sheetTopFade(
+                scrollOffsetPx = { scrollState.value.toFloat() },
+                color = MyTestflightTheme.colors.surface,
+            ),
     ) {
         Column(
             modifier = Modifier
@@ -761,7 +763,7 @@ private fun DetailContent(
         Text(
             text = stringResource(R.string.detail_about_title).uppercase(Locale.getDefault()),
             style = FriendlyType.Overline,
-            color = TestflightColors.Muted,
+            color = MyTestflightTheme.colors.muted,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -769,7 +771,7 @@ private fun DetailContent(
                 stringResource(R.string.detail_no_description)
             },
             style = FriendlyType.Body,
-            color = TestflightColors.Body,
+            color = MyTestflightTheme.colors.body,
         )
         Spacer(Modifier.height(16.dp))
         SectionHeader(
@@ -785,7 +787,7 @@ private fun DetailContent(
             Text(
                 text = stringResource(R.string.detail_no_versions),
                 style = FriendlyType.Body,
-                color = TestflightColors.RowMeta,
+                color = MyTestflightTheme.colors.rowMeta,
             )
         } else {
             details.versions.forEach { version ->

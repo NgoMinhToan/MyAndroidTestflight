@@ -18,9 +18,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.designsystem.tokens.PillShape
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 
 enum class PillStyle { Primary, Navy, Cream, Dim }
 
@@ -41,21 +41,22 @@ fun PillButton(
 ) {
     val isDim = style == PillStyle.Dim
     val baseContainer = when (style) {
-        PillStyle.Primary -> TestflightColors.CoralStrong
-        PillStyle.Navy -> TestflightColors.Navy
-        PillStyle.Cream -> TestflightColors.Cream
-        PillStyle.Dim -> TestflightColors.DisabledFill
+        PillStyle.Primary -> MyTestflightTheme.colors.brand
+        PillStyle.Navy -> MyTestflightTheme.colors.solid
+        PillStyle.Cream -> MyTestflightTheme.colors.soft
+        PillStyle.Dim -> MyTestflightTheme.colors.disabledFill
     }
     val baseContent = when (style) {
-        PillStyle.Primary, PillStyle.Navy -> TestflightColors.White
-        PillStyle.Cream -> TestflightColors.Navy
-        PillStyle.Dim -> TestflightColors.DisabledText
+        PillStyle.Primary -> MyTestflightTheme.colors.onBrand
+        PillStyle.Navy -> MyTestflightTheme.colors.onSolid
+        PillStyle.Cream -> MyTestflightTheme.colors.ink
+        PillStyle.Dim -> MyTestflightTheme.colors.disabledText
     }
     val container: Color
     val content: Color
     if (!enabled && useDisabledColors && !isDim) {
-        container = TestflightColors.ButtonDisabledFill
-        content = TestflightColors.ButtonDisabledText
+        container = MyTestflightTheme.colors.buttonDisabledFill
+        content = MyTestflightTheme.colors.buttonDisabledText
     } else {
         container = baseContainer
         content = baseContent

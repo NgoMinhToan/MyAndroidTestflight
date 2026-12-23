@@ -4,14 +4,13 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
@@ -19,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
+import dev.minhtoan.mytestflight.domain.settings.ThemeMode
+import dev.minhtoan.mytestflight.domain.settings.ThemeSettingsRepository
 import dev.minhtoan.mytestflight.domain.update.UpdateController
 import dev.minhtoan.mytestflight.navigation.deepLinkAppId
 import dev.minhtoan.mytestflight.update.AppForegroundTracker
@@ -36,6 +37,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var foregroundTracker: AppForegroundTracker
 
+    @Inject
+    lateinit var themeSettings: ThemeSettingsRepository
+
     /** App id from a `testflight://apps/<appId>` link that navigation has not opened yet. */
     private val pendingAppId = MutableStateFlow<String?>(null)
 
@@ -45,20 +49,23 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(
-                CREAM_ARGB,
-                CREAM_ARGB,
-            ),
-        )
+        // Lays the window out edge to edge from the first frame; AppearanceEffect then styles the
+        // system bars for the theme in use.
+        enableEdgeToEdge()
         handleUpdateIntent(intent)
         // A recreated activity restores its own back stack; replaying the link would undo it.
         if (savedInstanceState == null) handleDeepLink(intent)
         requestNotificationPermission()
 
         setContent {
-            MyTestflightTheme {
+            val themeMode by themeSettings.themeMode.collectAsStateWithLifecycle()
+            val darkTheme = when (themeMode) {
+                ThemeMode.System -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+            MyTestflightTheme(darkTheme = darkTheme) {
+                AppearanceEffect(themeMode)
                 Box(modifier = Modifier.fillMaxSize()) {
                     val deepLinkAppId by pendingAppId.collectAsStateWithLifecycle()
                     TestflightApp(
@@ -132,5 +139,3 @@ class MainActivity : ComponentActivity() {
             }
     }
 }
-
-private val CREAM_ARGB = 0xFFFFF1ED.toInt()

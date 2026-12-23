@@ -32,6 +32,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -56,6 +59,7 @@ import dev.minhtoan.mytestflight.designsystem.components.FriendlySnackbarHost
 import dev.minhtoan.mytestflight.designsystem.components.rememberSyncedTextFieldState
 import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.designsystem.text.asString
+import dev.minhtoan.mytestflight.domain.settings.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +69,7 @@ fun SettingsScreen(
     onInputChange: (String) -> Unit,
     onSave: () -> Unit,
     onReset: () -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
     onCheckForUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -135,6 +140,15 @@ fun SettingsScreen(
                     supportingColor = MaterialTheme.colorScheme.tertiary,
                 )
             }
+            item(key = "appearance_header") {
+                SectionLabel(stringResource(R.string.settings_appearance_section))
+            }
+            item(key = "appearance_theme") {
+                ThemeModeSelector(
+                    selected = uiState.themeMode,
+                    onSelect = onThemeModeChange,
+                )
+            }
             item(key = "update_header") {
                 SectionLabel(stringResource(R.string.settings_update_section))
             }
@@ -174,6 +188,40 @@ private fun SectionLabel(text: String) {
             .semantics { heading() },
     )
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeModeSelector(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        ThemeMode.entries.forEachIndexed { index, mode ->
+            SegmentedButton(
+                selected = mode == selected,
+                onClick = { onSelect(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
+            ) {
+                Text(
+                    text = stringResource(mode.labelRes),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+private val ThemeMode.labelRes: Int
+    get() = when (this) {
+        ThemeMode.System -> R.string.settings_theme_system
+        ThemeMode.Light -> R.string.settings_theme_light
+        ThemeMode.Dark -> R.string.settings_theme_dark
+    }
 
 @Composable
 private fun SettingsDivider() {
@@ -358,6 +406,7 @@ private fun SettingsPreview() {
             onInputChange = {},
             onSave = {},
             onReset = {},
+            onThemeModeChange = {},
             onCheckForUpdates = {},
         )
     }
@@ -365,8 +414,8 @@ private fun SettingsPreview() {
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
-private fun SettingsReadyPreview() {
-    MyTestflightTheme {
+private fun SettingsReadyDarkPreview() {
+    MyTestflightTheme(darkTheme = true) {
         SettingsScreen(
             uiState = SettingsUiState(
                 input = "http://10.0.2.2:8080",
@@ -374,12 +423,14 @@ private fun SettingsReadyPreview() {
                 defaultUrl = "http://10.0.2.2:8080",
                 currentVersionName = "0.1.3",
                 currentVersionCode = 4,
+                themeMode = ThemeMode.Dark,
                 updateStatus = SettingsUpdateStatus.UpToDate,
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onInputChange = {},
             onSave = {},
             onReset = {},
+            onThemeModeChange = {},
             onCheckForUpdates = {},
         )
     }

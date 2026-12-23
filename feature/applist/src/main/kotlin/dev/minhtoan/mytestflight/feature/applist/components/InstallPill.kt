@@ -28,9 +28,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.designsystem.tokens.PillShape
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.feature.applist.R
 import dev.minhtoan.mytestflight.feature.applist.install.InstallStage
 import dev.minhtoan.mytestflight.feature.applist.install.InstallState
@@ -51,8 +51,8 @@ fun InstallPill(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    idleContainerColor: Color = TestflightColors.CoralStrong,
-    idleContentColor: Color = TestflightColors.White,
+    idleContainerColor: Color = MyTestflightTheme.colors.brand,
+    idleContentColor: Color = MyTestflightTheme.colors.onBrand,
     textStyle: TextStyle = FriendlyType.PillLabel,
     contentDescription: String? = null,
 ) {
@@ -66,16 +66,16 @@ fun InstallPill(
     }
     val containerTarget = when (phase) {
         PillPhase.Downloading, PillPhase.Verifying, PillPhase.Launching ->
-            TestflightColors.Navy
+            MyTestflightTheme.colors.solid
 
-        PillPhase.Disabled -> TestflightColors.DisabledFill
+        PillPhase.Disabled -> MyTestflightTheme.colors.disabledFill
         else -> idleContainerColor
     }
     val contentTarget = when (phase) {
         PillPhase.Downloading, PillPhase.Verifying, PillPhase.Launching ->
-            TestflightColors.White
+            MyTestflightTheme.colors.onSolid
 
-        PillPhase.Disabled -> TestflightColors.DisabledText
+        PillPhase.Disabled -> MyTestflightTheme.colors.disabledText
         else -> idleContentColor
     }
     val container by animateColorAsState(

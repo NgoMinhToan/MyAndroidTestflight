@@ -4,6 +4,8 @@ import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.domain.settings.ServerSettingsRepository
 import dev.minhtoan.mytestflight.domain.settings.ServerUrlError
 import dev.minhtoan.mytestflight.domain.settings.ServerUrlValidation
+import dev.minhtoan.mytestflight.domain.settings.ThemeMode
+import dev.minhtoan.mytestflight.domain.settings.ThemeSettingsRepository
 import dev.minhtoan.mytestflight.domain.update.AppInfoProvider
 import dev.minhtoan.mytestflight.domain.update.AppVersionInfo
 import dev.minhtoan.mytestflight.domain.update.UpdateController
@@ -150,11 +152,28 @@ class SettingsViewModelTest {
         assertEquals(SettingsUpdateStatus.Failed, viewModel.uiState.value.updateStatus)
     }
 
+    @Test
+    fun `shows the saved theme and stores a new choice`() {
+        val themeSettings = FakeThemeSettings(ThemeMode.Light)
+        val viewModel = createViewModel(
+            FakeServerSettings("http://127.0.0.1:8080"),
+            themeSettings = themeSettings,
+        )
+        assertEquals(ThemeMode.Light, viewModel.uiState.value.themeMode)
+
+        viewModel.setThemeMode(ThemeMode.Dark)
+
+        assertEquals(ThemeMode.Dark, themeSettings.themeMode.value)
+        assertEquals(ThemeMode.Dark, viewModel.uiState.value.themeMode)
+    }
+
     private fun createViewModel(
         repository: ServerSettingsRepository,
         controller: UpdateController = FakeUpdateController(),
+        themeSettings: ThemeSettingsRepository = FakeThemeSettings(),
     ): SettingsViewModel = SettingsViewModel(
         repository = repository,
+        themeSettings = themeSettings,
         updateController = controller,
         appInfo = FakeAppInfo,
     )
@@ -179,6 +198,14 @@ class SettingsViewModelTest {
 
         override suspend fun resetToDefault() {
             serverUrl.value = defaultServerUrl
+        }
+    }
+
+    private class FakeThemeSettings(initial: ThemeMode = ThemeMode.System) : ThemeSettingsRepository {
+        override val themeMode = MutableStateFlow(initial)
+
+        override fun setThemeMode(mode: ThemeMode) {
+            themeMode.value = mode
         }
     }
 

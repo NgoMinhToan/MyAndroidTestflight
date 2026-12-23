@@ -17,7 +17,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.navigation.FriendlyNavigationBar
 import dev.minhtoan.mytestflight.navigation.Routes
 import dev.minhtoan.mytestflight.navigation.TestflightNavHost
@@ -45,7 +45,7 @@ fun TestflightApp(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = TestflightColors.Cream,
+        containerColor = MyTestflightTheme.colors.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             FriendlyNavigationBar(

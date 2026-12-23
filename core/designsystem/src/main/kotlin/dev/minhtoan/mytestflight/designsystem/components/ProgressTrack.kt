@@ -15,7 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.dp
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 
 /**
  * 2dp install progress line. At 0 (or when [progress] is null) only the track is visible, so the
@@ -38,6 +38,8 @@ fun ProgressTrack(
     } else {
         Modifier
     }
+    val trackColor = MyTestflightTheme.colors.track
+    val fillColor = MyTestflightTheme.colors.brand
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -45,9 +47,9 @@ fun ProgressTrack(
             .clip(RoundedCornerShape(2.dp))
             .then(semantics)
             .drawBehind {
-                drawRect(color = TestflightColors.Track)
+                drawRect(color = trackColor)
                 drawRect(
-                    color = TestflightColors.CoralStrong,
+                    color = fillColor,
                     size = Size(width = size.width * animated, height = size.height),
                 )
             },

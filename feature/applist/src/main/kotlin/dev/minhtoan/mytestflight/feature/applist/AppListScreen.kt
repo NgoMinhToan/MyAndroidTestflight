@@ -82,7 +82,6 @@ import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.designsystem.text.asString
 import dev.minhtoan.mytestflight.designsystem.tokens.AppAccentPalette
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.domain.apk.BuildAvailability
 import dev.minhtoan.mytestflight.domain.apk.ResolvedBuild
 import dev.minhtoan.mytestflight.domain.installer.InstallAction
@@ -247,7 +246,7 @@ fun AppListScreen(
             .pointerInput(focusManager) {
                 detectTapGestures { focusManager.clearFocus() }
             }
-            .background(TestflightColors.Coral),
+            .background(MyTestflightTheme.colors.hero),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             ListHero(
@@ -290,8 +289,8 @@ fun AppListScreen(
                                 actions = {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(28.dp),
-                                        color = TestflightColors.CoralStrong,
-                                        trackColor = TestflightColors.Cream,
+                                        color = MyTestflightTheme.colors.brand,
+                                        trackColor = MyTestflightTheme.colors.soft,
                                         strokeWidth = 3.dp,
                                     )
                                 },
@@ -395,7 +394,7 @@ private fun ListHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .headerBleed(TestflightColors.Coral)
+            .headerBleed(MyTestflightTheme.colors.hero)
             .statusBarsPadding(),
     ) {
         Box(
@@ -422,12 +421,12 @@ private fun ListHero(
                 Text(
                     text = stringResource(R.string.list_kicker),
                     style = FriendlyType.Kicker,
-                    color = TestflightColors.Navy.copy(alpha = 0.82f),
+                    color = MyTestflightTheme.colors.ink.copy(alpha = 0.82f),
                 )
                 Text(
                     text = stringResource(R.string.apps_title),
                     style = FriendlyType.Hero,
-                    color = TestflightColors.Navy,
+                    color = MyTestflightTheme.colors.ink,
                 )
                 if (apps.isNotEmpty()) {
                     Spacer(Modifier.height(7.dp))
@@ -438,7 +437,7 @@ private fun ListHero(
                             readyCount,
                         ),
                         style = FriendlyType.Subtitle,
-                        color = TestflightColors.Navy.copy(alpha = 0.9f),
+                        color = MyTestflightTheme.colors.ink.copy(alpha = 0.9f),
                     )
                 }
             }
@@ -475,12 +474,12 @@ private fun SearchField(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .onFocusChanged { onFocusChange(it.hasFocus) },
-        textStyle = FriendlyType.SearchText.copy(color = TestflightColors.Navy),
+        textStyle = FriendlyType.SearchText.copy(color = MyTestflightTheme.colors.ink),
         placeholder = {
             Text(
                 text = stringResource(R.string.search_hint),
                 style = FriendlyType.SearchText,
-                color = TestflightColors.Navy.copy(alpha = 0.55f),
+                color = MyTestflightTheme.colors.ink.copy(alpha = 0.55f),
                 maxLines = 1,
             )
         },
@@ -509,21 +508,21 @@ private fun SearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         shape = RoundedCornerShape(28.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = TestflightColors.White,
-            unfocusedContainerColor = TestflightColors.White.copy(alpha = 0.72f),
-            disabledContainerColor = TestflightColors.White.copy(alpha = 0.5f),
+            focusedContainerColor = MyTestflightTheme.colors.heroOverlay(1f),
+            unfocusedContainerColor = MyTestflightTheme.colors.heroOverlay(0.72f),
+            disabledContainerColor = MyTestflightTheme.colors.heroOverlay(0.5f),
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
-            cursorColor = TestflightColors.Navy,
-            focusedTextColor = TestflightColors.Navy,
-            unfocusedTextColor = TestflightColors.Navy,
-            focusedPlaceholderColor = TestflightColors.Navy.copy(alpha = 0.55f),
-            unfocusedPlaceholderColor = TestflightColors.Navy.copy(alpha = 0.55f),
-            focusedLeadingIconColor = TestflightColors.Navy.copy(alpha = 0.8f),
-            unfocusedLeadingIconColor = TestflightColors.Navy.copy(alpha = 0.8f),
-            focusedTrailingIconColor = TestflightColors.Navy,
-            unfocusedTrailingIconColor = TestflightColors.Navy,
+            cursorColor = MyTestflightTheme.colors.ink,
+            focusedTextColor = MyTestflightTheme.colors.ink,
+            unfocusedTextColor = MyTestflightTheme.colors.ink,
+            focusedPlaceholderColor = MyTestflightTheme.colors.ink.copy(alpha = 0.55f),
+            unfocusedPlaceholderColor = MyTestflightTheme.colors.ink.copy(alpha = 0.55f),
+            focusedLeadingIconColor = MyTestflightTheme.colors.ink.copy(alpha = 0.8f),
+            unfocusedLeadingIconColor = MyTestflightTheme.colors.ink.copy(alpha = 0.8f),
+            focusedTrailingIconColor = MyTestflightTheme.colors.ink,
+            unfocusedTrailingIconColor = MyTestflightTheme.colors.ink,
         ),
     )
 }
@@ -562,6 +561,7 @@ private fun ContentList(
                             listState.firstVisibleItemScrollOffset.toFloat()
                         }
                     },
+                    color = MyTestflightTheme.colors.surface,
                 ),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
