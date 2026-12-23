@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyDimens
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 
 val SheetShape = RoundedCornerShape(
     topStart = FriendlyDimens.SheetCorner,
@@ -33,8 +33,8 @@ fun SheetSurface(
     Surface(
         modifier = modifier,
         shape = SheetShape,
-        color = TestflightColors.White,
-        contentColor = TestflightColors.Navy,
+        color = MyTestflightTheme.colors.surface,
+        contentColor = MyTestflightTheme.colors.ink,
         shadowElevation = 8.dp,
     ) {
         Column(content = content)
@@ -47,7 +47,7 @@ fun HandleBar(modifier: Modifier = Modifier) {
         modifier = modifier
             .size(width = 36.dp, height = 4.dp)
             .clip(RoundedCornerShape(50))
-            .background(TestflightColors.Handle),
+            .background(MyTestflightTheme.colors.handle),
     )
 }
 
@@ -73,14 +73,14 @@ fun Modifier.headerBleed(
 
 /**
  * Dissolves scrolling sheet content into the sheet background at its top edge instead of
- * leaving a hard cut under the handle. The white veil fades in with [scrollOffsetPx], which
+ * leaving a hard cut under the handle. The veil fades in with [scrollOffsetPx], which
  * is read in the draw phase so scrolling never triggers recomposition.
  */
 fun Modifier.sheetTopFade(
     scrollOffsetPx: () -> Float,
+    color: Color,
     fadeHeight: Dp = 22.dp,
     revealDistance: Dp = 10.dp,
-    color: Color = Color.White,
 ): Modifier = drawWithCache {
     // Cache the gradient while scrolling: only its opacity changes, which drawRect applies
     // without rebuilding the brush every frame.

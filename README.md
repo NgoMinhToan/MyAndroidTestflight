@@ -43,6 +43,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   between screens because `InstallCoordinator` runs on an application-scoped coroutine.
 - **Settings** — edits the server URL, validates it, restores the build default, and shows inline
   errors in the current locale.
+  It also sets the theme: System (default), Light or Dark.
+
+Colors come from `MyTestflightTheme.colors`, which holds a light and a dark value for each role; do
+not use `TestflightColors` directly in screens. On Android 12+ the chosen theme also applies to the
+splash screen; older versions show the splash in the system theme.
 
 The UI is localized in English (`values/`) and Vietnamese (`values-vi/`), follows the system
 locale, and declares `locales_config.xml` so Android 13+ also allows per-app language selection.

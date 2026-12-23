@@ -21,11 +21,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.ProgressTrack
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyDimens
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.designsystem.tokens.PillShape
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.domain.apk.ResolvedBuild
 import dev.minhtoan.mytestflight.domain.model.AppVersion
 import dev.minhtoan.mytestflight.feature.applist.R
@@ -73,9 +73,9 @@ fun VersionCard(
             .fillMaxWidth()
             .padding(bottom = 9.dp),
         shape = RoundedCornerShape(FriendlyDimens.CardCorner),
-        color = TestflightColors.White,
-        contentColor = TestflightColors.Navy,
-        border = BorderStroke(FriendlyDimens.Hairline, TestflightColors.Line),
+        color = MyTestflightTheme.colors.surface,
+        contentColor = MyTestflightTheme.colors.ink,
+        border = BorderStroke(FriendlyDimens.Hairline, MyTestflightTheme.colors.line),
     ) {
         Box {
             Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 14.dp)) {
@@ -83,7 +83,7 @@ fun VersionCard(
                     Text(
                         text = stringResource(R.string.detail_version_short, version.versionName),
                         style = FriendlyType.DetailVersion,
-                        color = TestflightColors.Navy,
+                        color = MyTestflightTheme.colors.ink,
                     )
                     if (isLatest) {
                         Spacer(Modifier.width(8.dp))
@@ -91,10 +91,10 @@ fun VersionCard(
                             text = stringResource(R.string.detail_latest_badge)
                                 .uppercase(Locale.getDefault()),
                             style = FriendlyType.Badge,
-                            color = TestflightColors.White,
+                            color = MyTestflightTheme.colors.onBrand,
                             modifier = Modifier
                                 .clip(PillShape)
-                                .background(TestflightColors.CoralStrong)
+                                .background(MyTestflightTheme.colors.brand)
                                 .padding(horizontal = 7.dp, vertical = 3.dp),
                         )
                     }
@@ -102,7 +102,7 @@ fun VersionCard(
                     Text(
                         text = sizeText,
                         style = FriendlyType.Meta,
-                        color = TestflightColors.TextSecondary,
+                        color = MyTestflightTheme.colors.textSecondary,
                         maxLines = 1,
                     )
                 }
@@ -110,7 +110,7 @@ fun VersionCard(
                 Text(
                     text = meta,
                     style = FriendlyType.MonoMeta,
-                    color = TestflightColors.TextSecondary,
+                    color = MyTestflightTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -119,7 +119,7 @@ fun VersionCard(
                     text = version.releaseNotes?.takeIf { it.isNotBlank() }
                         ?: stringResource(R.string.detail_no_release_notes),
                     style = FriendlyType.VersionNote,
-                    color = TestflightColors.VersionNote,
+                    color = MyTestflightTheme.colors.versionNote,
                 )
                 Row(
                     modifier = Modifier
@@ -136,8 +136,8 @@ fun VersionCard(
                             installBusy = installBusy,
                             enabled = true,
                             onClick = onLaunch,
-                            idleContainerColor = TestflightColors.Navy,
-                            idleContentColor = TestflightColors.White,
+                            idleContainerColor = MyTestflightTheme.colors.solid,
+                            idleContentColor = MyTestflightTheme.colors.onSolid,
                             textStyle = FriendlyType.VersionPillLabel,
                             contentDescription = stringResource(
                                 R.string.open_content_description,
@@ -150,8 +150,8 @@ fun VersionCard(
                             installBusy = installBusy,
                             enabled = true,
                             onClick = onUninstall,
-                            idleContainerColor = TestflightColors.Cream,
-                            idleContentColor = TestflightColors.Navy,
+                            idleContainerColor = MyTestflightTheme.colors.soft,
+                            idleContentColor = MyTestflightTheme.colors.ink,
                             textStyle = FriendlyType.VersionPillLabel,
                             contentDescription = stringResource(
                                 R.string.uninstall_content_description,
@@ -169,8 +169,8 @@ fun VersionCard(
                             installBusy = installBusy,
                             enabled = build != null,
                             onClick = { build?.let(onInstall) },
-                            idleContainerColor = TestflightColors.Cream,
-                            idleContentColor = TestflightColors.Navy,
+                            idleContainerColor = MyTestflightTheme.colors.soft,
+                            idleContentColor = MyTestflightTheme.colors.ink,
                             textStyle = FriendlyType.VersionPillLabel,
                             contentDescription = if (build != null) {
                                 stringResource(

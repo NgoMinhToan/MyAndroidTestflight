@@ -11,10 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 
-/** Navy toast-style snackbar used above the bottom navigation on every screen. */
+/** High-contrast toast-style snackbar used above the bottom navigation on every screen. */
 @Composable
 fun FriendlySnackbarHost(
     hostState: SnackbarHostState,
@@ -24,13 +24,13 @@ fun FriendlySnackbarHost(
         Snackbar(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
             shape = RoundedCornerShape(14.dp),
-            containerColor = TestflightColors.Navy,
-            contentColor = TestflightColors.White,
+            containerColor = MyTestflightTheme.colors.solid,
+            contentColor = MyTestflightTheme.colors.onSolid,
         ) {
             Text(
                 text = data.visuals.message,
                 style = FriendlyType.Snackbar,
-                color = TestflightColors.White,
+                color = MyTestflightTheme.colors.onSolid,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

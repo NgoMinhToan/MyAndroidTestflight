@@ -19,6 +19,11 @@
     <string name="settings_connection_status">Trạng thái</string>
     <string name="settings_connection_ready">Sẵn sàng</string>
 
+    <string name="settings_appearance_section">Giao diện</string>
+    <string name="settings_theme_system">Hệ thống</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+
     <string name="settings_update_section">Cập nhật ứng dụng</string>
     <string name="settings_update_current">Phiên bản hiện tại</string>
     <string name="settings_update_current_format">%1$s (bản dựng %2$d)</string>

@@ -1,6 +1,7 @@
 package dev.minhtoan.mytestflight.feature.settings
 
 import dev.minhtoan.mytestflight.designsystem.text.UiText
+import dev.minhtoan.mytestflight.domain.settings.ThemeMode
 
 data class SettingsUiState(
     val input: String = "",
@@ -8,6 +9,7 @@ data class SettingsUiState(
     val defaultUrl: String = "",
     val isSaving: Boolean = false,
     val error: UiText? = null,
+    val themeMode: ThemeMode = ThemeMode.System,
     val currentVersionName: String = "",
     val currentVersionCode: Long = 0,
     val updateStatus: SettingsUpdateStatus = SettingsUpdateStatus.Idle,

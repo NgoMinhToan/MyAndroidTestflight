@@ -26,11 +26,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.minhtoan.mytestflight.R
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.PillButton
 import dev.minhtoan.mytestflight.designsystem.components.PillStyle
 import dev.minhtoan.mytestflight.designsystem.components.ProgressTrack
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.domain.update.AppRelease
 import dev.minhtoan.mytestflight.domain.update.ReleaseSection
 import dev.minhtoan.mytestflight.domain.update.UpdateController
@@ -69,8 +69,8 @@ private fun UpdateDialog(
                 .fillMaxWidth(0.92f)
                 .widthIn(max = 420.dp),
             shape = RoundedCornerShape(24.dp),
-            color = TestflightColors.White,
-            contentColor = TestflightColors.Navy,
+            color = MyTestflightTheme.colors.surface,
+            contentColor = MyTestflightTheme.colors.ink,
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Title(state)
@@ -101,14 +101,14 @@ private fun Title(state: UpdateState) {
     Text(
         text = title,
         style = FriendlyType.DetailVersion,
-        color = TestflightColors.Navy,
+        color = MyTestflightTheme.colors.ink,
     )
     if (version != null) {
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.update_dialog_version, version),
             style = FriendlyType.SheetSection,
-            color = TestflightColors.CoralStrong,
+            color = MyTestflightTheme.colors.brand,
         )
     }
 }
@@ -137,13 +137,13 @@ private fun Notes(release: AppRelease?, modifier: Modifier = Modifier) {
             rawBody.isNotEmpty() -> Text(
                 text = rawBody,
                 style = FriendlyType.Body,
-                color = TestflightColors.Body,
+                color = MyTestflightTheme.colors.body,
             )
 
             else -> Text(
                 text = stringResource(R.string.update_dialog_no_notes),
                 style = FriendlyType.Body,
-                color = TestflightColors.Muted,
+                color = MyTestflightTheme.colors.muted,
             )
         }
     }
@@ -155,7 +155,7 @@ private fun NotesSection(section: ReleaseSection) {
         Text(
             text = section.title,
             style = FriendlyType.SheetSection,
-            color = TestflightColors.CoralStrong,
+            color = MyTestflightTheme.colors.brand,
             modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
         )
     }
@@ -167,7 +167,7 @@ private fun NotesBullet(text: String) {
     Text(
         text = "• $text",
         style = FriendlyType.Body,
-        color = TestflightColors.Body,
+        color = MyTestflightTheme.colors.body,
         modifier = Modifier.padding(bottom = 3.dp),
     )
 }
@@ -187,7 +187,7 @@ private fun Actions(
             Text(
                 text = stringResource(R.string.update_dialog_progress, percent),
                 style = FriendlyType.Helper,
-                color = TestflightColors.Muted,
+                color = MyTestflightTheme.colors.muted,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
@@ -207,7 +207,7 @@ private fun Actions(
             Text(
                 text = message,
                 style = FriendlyType.Body,
-                color = TestflightColors.ErrorText,
+                color = MyTestflightTheme.colors.errorText,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(10.dp))
@@ -225,7 +225,7 @@ private fun Actions(
             Text(
                 text = stringResource(R.string.update_dialog_checking),
                 style = FriendlyType.Body,
-                color = TestflightColors.Muted,
+                color = MyTestflightTheme.colors.muted,
             )
         }
 

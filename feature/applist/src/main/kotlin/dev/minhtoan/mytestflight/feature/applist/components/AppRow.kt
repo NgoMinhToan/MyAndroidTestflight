@@ -17,9 +17,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.ProgressTrack
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import dev.minhtoan.mytestflight.domain.apk.ResolvedBuild
 import dev.minhtoan.mytestflight.domain.installer.InstallAction
 import dev.minhtoan.mytestflight.domain.model.AppVersion
@@ -73,21 +73,21 @@ internal fun AppRow(
                 Text(
                     text = app.name,
                     style = FriendlyType.RowName,
-                    color = TestflightColors.Navy,
+                    color = MyTestflightTheme.colors.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = app.packageName,
                     style = FriendlyType.RowPackage,
-                    color = TestflightColors.Muted,
+                    color = MyTestflightTheme.colors.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = model.versionSummary,
                     style = FriendlyType.RowVersion,
-                    color = TestflightColors.RowMeta,
+                    color = MyTestflightTheme.colors.rowMeta,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -108,13 +108,14 @@ internal fun AppRow(
                     }
                 },
                 idleContainerColor = when (action) {
-                    InstallAction.Update -> TestflightColors.Navy
-                    InstallAction.Open -> TestflightColors.Cream
-                    else -> TestflightColors.CoralStrong
+                    InstallAction.Update -> MyTestflightTheme.colors.solid
+                    InstallAction.Open -> MyTestflightTheme.colors.soft
+                    else -> MyTestflightTheme.colors.brand
                 },
                 idleContentColor = when (action) {
-                    InstallAction.Open -> TestflightColors.Navy
-                    else -> TestflightColors.White
+                    InstallAction.Open -> MyTestflightTheme.colors.ink
+                    InstallAction.Update -> MyTestflightTheme.colors.onSolid
+                    else -> MyTestflightTheme.colors.onBrand
                 },
                 contentDescription = if (model.version == null &&
                     action == InstallAction.Unsupported

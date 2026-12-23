@@ -16,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
-import dev.minhtoan.mytestflight.designsystem.tokens.TestflightColors
 import java.util.Locale
 
-/** Centered loading / error / empty / no-results panel used inside the white sheet. */
+/** Centered loading / error / empty / no-results panel used inside the sheet. */
 @Composable
 fun ScreenState(
     kicker: String,
@@ -36,24 +36,24 @@ fun ScreenState(
         Text(
             text = kicker.uppercase(Locale.getDefault()),
             style = FriendlyType.Overline,
-            color = TestflightColors.CoralStrong,
+            color = MyTestflightTheme.colors.brand,
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
-                .background(TestflightColors.Cream)
+                .background(MyTestflightTheme.colors.soft)
                 .padding(horizontal = 10.dp, vertical = 5.dp),
         )
         Spacer(Modifier.height(12.dp))
         Text(
             text = title,
             style = FriendlyType.StateTitle,
-            color = TestflightColors.Navy,
+            color = MyTestflightTheme.colors.ink,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(7.dp))
         Text(
             text = body,
             style = FriendlyType.Body,
-            color = TestflightColors.Muted,
+            color = MyTestflightTheme.colors.muted,
             textAlign = TextAlign.Center,
         )
         if (actions != null) {

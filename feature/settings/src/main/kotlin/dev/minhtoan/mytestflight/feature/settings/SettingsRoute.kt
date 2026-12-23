@@ -29,6 +29,7 @@ fun SettingsRoute() {
         onInputChange = viewModel::onInputChange,
         onSave = viewModel::save,
         onReset = viewModel::reset,
+        onThemeModeChange = viewModel::setThemeMode,
         onCheckForUpdates = viewModel::checkForUpdates,
     )
 }

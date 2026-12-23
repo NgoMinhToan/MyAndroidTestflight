@@ -6,6 +6,8 @@ import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.domain.settings.ServerSettingsRepository
 import dev.minhtoan.mytestflight.domain.settings.ServerUrlError
 import dev.minhtoan.mytestflight.domain.settings.ServerUrlValidation
+import dev.minhtoan.mytestflight.domain.settings.ThemeMode
+import dev.minhtoan.mytestflight.domain.settings.ThemeSettingsRepository
 import dev.minhtoan.mytestflight.domain.update.AppInfoProvider
 import dev.minhtoan.mytestflight.domain.update.UpdateController
 import dev.minhtoan.mytestflight.domain.update.UpdateState
@@ -23,6 +25,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: ServerSettingsRepository,
+    private val themeSettings: ThemeSettingsRepository,
     private val updateController: UpdateController,
     appInfo: AppInfoProvider,
 ) : ViewModel() {
@@ -32,6 +35,7 @@ class SettingsViewModel @Inject constructor(
             input = repository.serverUrl.value,
             savedUrl = repository.serverUrl.value,
             defaultUrl = repository.defaultServerUrl,
+            themeMode = themeSettings.themeMode.value,
             currentVersionName = appInfo.version.versionName,
             currentVersionCode = appInfo.version.versionCode,
             updateStatus = updateController.state.value.toSettingsStatus(),
@@ -46,6 +50,11 @@ class SettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            themeSettings.themeMode.collect { mode ->
+                _uiState.update { it.copy(themeMode = mode) }
+            }
+        }
+        viewModelScope.launch {
             updateController.state.collect { state ->
                 _uiState.update { it.copy(updateStatus = state.toSettingsStatus()) }
             }
@@ -54,6 +63,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onInputChange(value: String) {
         _uiState.update { it.copy(input = value, error = null) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        themeSettings.setThemeMode(mode)
     }
 
     fun checkForUpdates() {
