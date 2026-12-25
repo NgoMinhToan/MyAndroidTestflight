@@ -53,7 +53,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
@@ -80,7 +79,6 @@ import dev.minhtoan.mytestflight.designsystem.components.SectionHeader
 import dev.minhtoan.mytestflight.designsystem.components.SheetSurface
 import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.components.headerBleed
-import dev.minhtoan.mytestflight.designsystem.components.onUnconsumedWheel
 import dev.minhtoan.mytestflight.designsystem.components.sheetTopFade
 import dev.minhtoan.mytestflight.designsystem.text.asString
 import dev.minhtoan.mytestflight.designsystem.tokens.AppAccentPalette
@@ -102,6 +100,7 @@ import dev.minhtoan.mytestflight.feature.applist.R
 import dev.minhtoan.mytestflight.feature.applist.install.InstallStage
 import dev.minhtoan.mytestflight.feature.applist.install.InstallState
 import dev.minhtoan.mytestflight.feature.applist.ui.COLLAPSE_MAX_FLING_PROGRESS
+import dev.minhtoan.mytestflight.feature.applist.ui.PullToRefreshScreen
 import dev.minhtoan.mytestflight.feature.applist.ui.WheelCollapse
 import dev.minhtoan.mytestflight.feature.applist.ui.installActionDescription
 import dev.minhtoan.mytestflight.feature.applist.ui.installActionLabel
@@ -220,11 +219,15 @@ fun AppDetailScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .onUnconsumedWheel(wheelCollapse.onWheel)
-            .nestedScroll(headerNestedScroll)
             .drawBehind { drawRect(accent) },
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        PullToRefreshScreen(
+            isLoading = uiState.isLoading,
+            hasContent = model != null,
+            onRefresh = onRetry,
+            headerConnection = headerNestedScroll,
+            onWheel = wheelCollapse.onWheel,
+        ) {
             DetailHeader(
                 model = model,
                 headerColor = accent,

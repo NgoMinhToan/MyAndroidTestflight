@@ -34,7 +34,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## Screens
 
 - **Apps** — searchable catalog (name, package, description, developer; Vietnamese diacritics are
-  ignored). Pull to refresh. Tapping a row opens the detail screen; the install pill and progress
+  ignored). Pull down anywhere on the catalog or details to refresh. Tapping a row opens the detail screen; the install pill and progress
   line stay in the row.
 - **App details** — coral/pastel header with the app's accent, description, developer, version count,
   and every version newest-first with version code, min SDK, size, localized publish date, release

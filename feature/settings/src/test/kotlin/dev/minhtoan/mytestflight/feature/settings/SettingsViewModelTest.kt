@@ -214,7 +214,7 @@ class SettingsViewModelTest {
         override val isDialogVisible = MutableStateFlow(false)
         var manualChecks = 0
 
-        override fun autoCheckOnStart() = Unit
+        override fun autoCheck() = Unit
 
         override fun checkForUpdates(manual: Boolean) {
             if (manual) {

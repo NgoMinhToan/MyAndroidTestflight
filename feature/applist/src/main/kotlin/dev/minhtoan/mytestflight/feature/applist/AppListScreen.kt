@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -43,7 +42,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -84,7 +81,6 @@ import dev.minhtoan.mytestflight.designsystem.components.SectionHeader
 import dev.minhtoan.mytestflight.designsystem.components.SheetSurface
 import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.components.headerBleed
-import dev.minhtoan.mytestflight.designsystem.components.onUnconsumedWheel
 import dev.minhtoan.mytestflight.designsystem.components.rememberSyncedTextFieldState
 import dev.minhtoan.mytestflight.designsystem.components.sheetTopFade
 import dev.minhtoan.mytestflight.designsystem.text.UiText
@@ -104,6 +100,7 @@ import dev.minhtoan.mytestflight.feature.applist.install.InstallStage
 import dev.minhtoan.mytestflight.feature.applist.install.InstallState
 import dev.minhtoan.mytestflight.feature.applist.search.filterApps
 import dev.minhtoan.mytestflight.feature.applist.ui.COLLAPSE_MAX_FLING_PROGRESS
+import dev.minhtoan.mytestflight.feature.applist.ui.PullToRefreshScreen
 import dev.minhtoan.mytestflight.feature.applist.ui.WheelCollapse
 import dev.minhtoan.mytestflight.feature.applist.ui.formatShortFileSize
 import dev.minhtoan.mytestflight.feature.applist.ui.settleCollapseTarget
@@ -111,7 +108,6 @@ import kotlin.math.roundToInt
 
 private enum class ListStateKey { Loading, Error, Empty, NoResults, Content }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppListScreen(
     uiState: AppListUiState,
@@ -268,7 +264,6 @@ fun AppListScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .onUnconsumedWheel(wheelCollapse.onWheel)
             // Taps on empty space clear the search focus; child clickables consume their taps
             // first, so this only fires when nothing else handled the gesture.
             .pointerInput(focusManager) {
@@ -276,7 +271,13 @@ fun AppListScreen(
             }
             .background(MyTestflightTheme.colors.hero),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        PullToRefreshScreen(
+            isLoading = uiState.isLoading,
+            hasContent = uiState.apps.isNotEmpty(),
+            onRefresh = onRefresh,
+            headerConnection = headerNestedScroll,
+            onWheel = wheelCollapse.onWheel,
+        ) {
             ListHero(
                 apps = uiState.apps,
                 readyCount = readyCount,
@@ -391,9 +392,6 @@ fun AppListScreen(
                             rowModels = rowModels,
                             installBusy = installBusy,
                             installState = installState,
-                            isLoading = uiState.isLoading,
-                            nestedScrollConnection = headerNestedScroll,
-                            onRefresh = onRefresh,
                             onOpenApp = onOpenApp,
                             onInstall = onInstall,
                             onLaunchApp = onLaunchApp,
@@ -595,7 +593,6 @@ private fun SearchField(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ContentList(
     listState: LazyListState,
@@ -605,76 +602,66 @@ private fun ContentList(
     rowModels: List<AppRowModel>,
     installBusy: Boolean,
     installState: InstallState,
-    isLoading: Boolean,
-    nestedScrollConnection: NestedScrollConnection,
-    onRefresh: () -> Unit,
     onOpenApp: (String) -> Unit,
     onInstall: (TestApp, ResolvedBuild) -> Unit,
     onLaunchApp: (String) -> Unit,
 ) {
-    PullToRefreshBox(
-        isRefreshing = isLoading,
-        onRefresh = onRefresh,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        HoverScrollbarBox(state = listState, modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(nestedScrollConnection)
-                    .sheetTopFade(
-                        scrollOffsetPx = {
-                            if (listState.firstVisibleItemIndex > 0) {
-                                Float.MAX_VALUE
-                            } else {
-                                listState.firstVisibleItemScrollOffset.toFloat()
-                            }
-                        },
-                        color = MyTestflightTheme.colors.surface,
-                    ),
-                contentPadding = PaddingValues(bottom = 16.dp),
-            ) {
-                item(key = "section", contentType = "section") {
-                    SectionHeader(
-                        title = if (query.isBlank()) {
-                            stringResource(R.string.list_all_apps)
+    HoverScrollbarBox(state = listState, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .sheetTopFade(
+                    scrollOffsetPx = {
+                        if (listState.firstVisibleItemIndex > 0) {
+                            Float.MAX_VALUE
                         } else {
-                            stringResource(R.string.list_results_for, query)
-                        },
-                        trailing = pluralStringResource(
-                            R.plurals.list_item_count,
-                            itemCount,
-                            itemCount,
-                        ),
-                        modifier = Modifier.padding(
-                            start = 18.dp,
-                            end = 18.dp,
-                            top = 2.dp,
-                            bottom = 6.dp,
-                        ),
-                    )
-                }
-                items(
-                    items = rowModels,
-                    key = { model -> model.app.id },
-                    contentType = { "app" },
-                ) { model ->
-                    AppRow(
-                        model = model,
-                        installBusy = installBusy,
-                        rowInstall = installState.takeIf { it.appId == model.app.id },
-                        onOpenDetail = onOpenApp,
-                        onInstall = onInstall,
-                        onLaunchApp = onLaunchApp,
-                        selected = model.app.id == selectedAppId,
-                    )
-                }
-                // Next to the navigation rail nothing else keeps the last row off the system bar;
-                // above the bottom bar this inset is already consumed and takes no space.
-                item(key = "bottom_inset", contentType = "inset") {
-                    Spacer(Modifier.navigationBarsPadding())
-                }
+                            listState.firstVisibleItemScrollOffset.toFloat()
+                        }
+                    },
+                    color = MyTestflightTheme.colors.surface,
+                ),
+            contentPadding = PaddingValues(bottom = 16.dp),
+        ) {
+            item(key = "section", contentType = "section") {
+                SectionHeader(
+                    title = if (query.isBlank()) {
+                        stringResource(R.string.list_all_apps)
+                    } else {
+                        stringResource(R.string.list_results_for, query)
+                    },
+                    trailing = pluralStringResource(
+                        R.plurals.list_item_count,
+                        itemCount,
+                        itemCount,
+                    ),
+                    modifier = Modifier.padding(
+                        start = 18.dp,
+                        end = 18.dp,
+                        top = 2.dp,
+                        bottom = 6.dp,
+                    ),
+                )
+            }
+            items(
+                items = rowModels,
+                key = { model -> model.app.id },
+                contentType = { "app" },
+            ) { model ->
+                AppRow(
+                    model = model,
+                    installBusy = installBusy,
+                    rowInstall = installState.takeIf { it.appId == model.app.id },
+                    onOpenDetail = onOpenApp,
+                    onInstall = onInstall,
+                    onLaunchApp = onLaunchApp,
+                    selected = model.app.id == selectedAppId,
+                )
+            }
+            // Next to the navigation rail nothing else keeps the last row off the system bar;
+            // above the bottom bar this inset is already consumed and takes no space.
+            item(key = "bottom_inset", contentType = "inset") {
+                Spacer(Modifier.navigationBarsPadding())
             }
         }
     }
