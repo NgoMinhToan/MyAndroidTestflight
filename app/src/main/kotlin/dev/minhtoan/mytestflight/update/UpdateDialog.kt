@@ -66,8 +66,9 @@ private fun UpdateDialog(
     ) {
         Surface(
             modifier = Modifier
+                .widthIn(max = 420.dp)
                 .fillMaxWidth(0.92f)
-                .widthIn(max = 420.dp),
+                .padding(vertical = 12.dp),
             shape = RoundedCornerShape(24.dp),
             color = MyTestflightTheme.colors.surface,
             contentColor = MyTestflightTheme.colors.ink,
@@ -75,7 +76,13 @@ private fun UpdateDialog(
             Column(modifier = Modifier.padding(20.dp)) {
                 Title(state)
                 Spacer(Modifier.height(10.dp))
-                Notes(state.releaseOrNull(), modifier = Modifier.heightIn(max = 300.dp))
+                // Long notes give way first, so the buttons stay on screen in a short window.
+                Notes(
+                    release = state.releaseOrNull(),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .heightIn(max = 300.dp),
+                )
                 Spacer(Modifier.height(14.dp))
                 Actions(
                     state = state,

@@ -41,6 +41,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   notes, a Latest badge, and an install action per version. Predictive back and the header back
   button slide the screen to the right over a parallaxed list. Downloads continue while navigating
   between screens because `InstallCoordinator` runs on an application-scoped coroutine.
+- **Landscape and large windows** — `windowLayoutFor` looks at the window, not the device: from
+  600dp wide in landscape (or 840dp in any orientation) the catalog and the details sit side by
+  side with a navigation rail. The detail pane is the regular `NavHost`, so back stack, deep links
+  and rotation work the same in both layouts. Windows under 480dp high use shorter headers.
+- **Mouse** — the wheel also collapses and expands the headers, a draggable scrollbar appears while
+  the pointer is over a list, rows and buttons show hover and a hand cursor, and a refresh button
+  stands in for pull to refresh. New scrolling screens should use `HoverScrollbarBox`; new clickable
+  elements, `Modifier.clickCursor()`.
 - **Settings** — edits the server URL, validates it, restores the build default, and shows inline
   errors in the current locale.
   It also sets the theme: System (default), Light or Dark.

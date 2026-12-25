@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.minhtoan.mytestflight.designsystem.text.asString
 
 @Composable
-fun SettingsRoute() {
+fun SettingsRoute(compactHeight: Boolean = false) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -31,5 +31,6 @@ fun SettingsRoute() {
         onReset = viewModel::reset,
         onThemeModeChange = viewModel::setThemeMode,
         onCheckForUpdates = viewModel::checkForUpdates,
+        compactHeight = compactHeight,
     )
 }

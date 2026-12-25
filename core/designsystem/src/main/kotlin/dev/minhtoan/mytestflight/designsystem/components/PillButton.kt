@@ -67,6 +67,7 @@ fun PillButton(
             modifier = modifier
                 .minimumInteractiveComponentSize()
                 .clip(PillShape)
+                .clickCursor(enabled)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics {
                     if (contentDescription != null) {

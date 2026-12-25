@@ -1,5 +1,6 @@
 package dev.minhtoan.mytestflight.feature.applist.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.ProgressTrack
+import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.domain.apk.ResolvedBuild
 import dev.minhtoan.mytestflight.domain.installer.InstallAction
@@ -47,13 +51,20 @@ internal fun AppRow(
     onInstall: (TestApp, ResolvedBuild) -> Unit,
     onLaunchApp: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Whether this app is the one open in the detail pane next to the list. */
+    selected: Boolean = false,
 ) {
     val app = model.app
     val action = model.action
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { onOpenDetail(app.id) },
+            .then(
+                if (selected) Modifier.background(MyTestflightTheme.colors.soft) else Modifier,
+            )
+            .clickCursor()
+            .clickable(role = Role.Button) { onOpenDetail(app.id) }
+            .semantics { if (selected) this.selected = true },
     ) {
         Row(
             modifier = Modifier

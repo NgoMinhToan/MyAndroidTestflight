@@ -101,4 +101,6 @@
     <string name="detail_version_meta_no_sdk">code %1$d · %2$s</string>
     <string name="detail_loading_title">Loading app…</string>
     <string name="detail_error_title">Can\'t load this app</string>
+    <string name="detail_placeholder_title">Pick an app</string>
+    <string name="detail_placeholder_body">Its versions and install buttons will show here.</string>
 </resources>

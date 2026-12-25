@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
+import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.tokens.FriendlyType
 import dev.minhtoan.mytestflight.designsystem.tokens.PillShape
 import dev.minhtoan.mytestflight.feature.applist.R
@@ -97,6 +98,7 @@ fun InstallPill(
                 .alpha(if (dim) 0.4f else 1f)
                 .minimumInteractiveComponentSize()
                 .clip(PillShape)
+                .clickCursor(clickable)
                 .clickable(enabled = clickable, role = Role.Button, onClick = onClick)
                 .semantics {
                     if (contentDescription != null) {
