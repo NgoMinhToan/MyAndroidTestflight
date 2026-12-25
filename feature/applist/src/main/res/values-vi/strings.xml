@@ -97,4 +97,6 @@
     <string name="detail_version_meta_no_sdk">code %1$d · %2$s</string>
     <string name="detail_loading_title">Đang tải ứng dụng…</string>
     <string name="detail_error_title">Không tải được ứng dụng này</string>
+    <string name="detail_placeholder_title">Chọn một ứng dụng</string>
+    <string name="detail_placeholder_body">Các phiên bản và nút cài đặt sẽ hiện ở đây.</string>
 </resources>

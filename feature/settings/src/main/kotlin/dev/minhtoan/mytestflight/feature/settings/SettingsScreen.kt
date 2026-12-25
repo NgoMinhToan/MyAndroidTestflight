@@ -6,12 +6,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -37,6 +41,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -56,6 +61,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.FriendlySnackbarHost
+import dev.minhtoan.mytestflight.designsystem.components.HoverScrollbarBox
+import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.components.rememberSyncedTextFieldState
 import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.designsystem.text.asString
@@ -72,11 +79,18 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onCheckForUpdates: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Landscape phones: a one-line title leaves the height to the settings. */
+    compactHeight: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     // The large title shrinks into the regular app bar title as the list scrolls up and
     // expands again when scrolling back down.
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = if (compactHeight) {
+        TopAppBarDefaults.pinnedScrollBehavior()
+    } else {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    }
+    val listState = rememberLazyListState()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -84,93 +98,109 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(text = stringResource(R.string.settings_title)) },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
+            val title = @Composable { Text(text = stringResource(R.string.settings_title)) }
+            val colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
             )
+            if (compactHeight) {
+                TopAppBar(title = title, scrollBehavior = scrollBehavior, colors = colors)
+            } else {
+                LargeTopAppBar(title = title, scrollBehavior = scrollBehavior, colors = colors)
+            }
         },
         snackbarHost = { FriendlySnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        LazyColumn(
+        HoverScrollbarBox(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .imePadding(),
-            contentPadding = PaddingValues(bottom = 24.dp),
         ) {
-            item(key = "server_header") {
-                SectionLabel(stringResource(R.string.settings_server_section))
-            }
-            item(key = "server_item") {
-                ServerItem(
-                    uiState = uiState,
-                    onInputChange = onInputChange,
-                    onSave = {
-                        focusManager.clearFocus()
-                        onSave()
-                    },
-                    onReset = {
-                        focusManager.clearFocus()
-                        onReset()
-                    },
-                )
-            }
-            item(key = "connection_header") {
-                SectionLabel(stringResource(R.string.settings_connection_section))
-            }
-            item(key = "connection_in_use") {
-                SettingsRow(
-                    icon = Icons.Outlined.Link,
-                    title = stringResource(R.string.settings_connection_in_use),
-                    supportingText = uiState.savedUrl,
-                )
-            }
-            item(key = "connection_divider") {
-                SettingsDivider()
-            }
-            item(key = "connection_status") {
-                SettingsRow(
-                    icon = Icons.Outlined.CheckCircle,
-                    title = stringResource(R.string.settings_connection_status),
-                    supportingText = stringResource(R.string.settings_connection_ready),
-                    supportingColor = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            item(key = "appearance_header") {
-                SectionLabel(stringResource(R.string.settings_appearance_section))
-            }
-            item(key = "appearance_theme") {
-                ThemeModeSelector(
-                    selected = uiState.themeMode,
-                    onSelect = onThemeModeChange,
-                )
-            }
-            item(key = "update_header") {
-                SectionLabel(stringResource(R.string.settings_update_section))
-            }
-            item(key = "update_current") {
-                SettingsRow(
-                    icon = Icons.Outlined.SystemUpdate,
-                    title = stringResource(R.string.settings_update_current),
-                    supportingText = stringResource(
-                        R.string.settings_update_current_format,
-                        uiState.currentVersionName,
-                        uiState.currentVersionCode,
-                    ),
-                )
-            }
-            item(key = "update_divider") {
-                SettingsDivider()
-            }
-            item(key = "update_action") {
-                UpdateAction(
-                    status = uiState.updateStatus,
-                    onCheckForUpdates = onCheckForUpdates,
-                )
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxHeight()
+                    // Full-width fields and buttons are hard to read across a landscape window.
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
+                item(key = "server_header") {
+                    SectionLabel(stringResource(R.string.settings_server_section))
+                }
+                item(key = "server_item") {
+                    ServerItem(
+                        uiState = uiState,
+                        onInputChange = onInputChange,
+                        onSave = {
+                            focusManager.clearFocus()
+                            onSave()
+                        },
+                        onReset = {
+                            focusManager.clearFocus()
+                            onReset()
+                        },
+                    )
+                }
+                item(key = "connection_header") {
+                    SectionLabel(stringResource(R.string.settings_connection_section))
+                }
+                item(key = "connection_in_use") {
+                    SettingsRow(
+                        icon = Icons.Outlined.Link,
+                        title = stringResource(R.string.settings_connection_in_use),
+                        supportingText = uiState.savedUrl,
+                    )
+                }
+                item(key = "connection_divider") {
+                    SettingsDivider()
+                }
+                item(key = "connection_status") {
+                    SettingsRow(
+                        icon = Icons.Outlined.CheckCircle,
+                        title = stringResource(R.string.settings_connection_status),
+                        supportingText = stringResource(R.string.settings_connection_ready),
+                        supportingColor = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+                item(key = "appearance_header") {
+                    SectionLabel(stringResource(R.string.settings_appearance_section))
+                }
+                item(key = "appearance_theme") {
+                    ThemeModeSelector(
+                        selected = uiState.themeMode,
+                        onSelect = onThemeModeChange,
+                    )
+                }
+                item(key = "update_header") {
+                    SectionLabel(stringResource(R.string.settings_update_section))
+                }
+                item(key = "update_current") {
+                    SettingsRow(
+                        icon = Icons.Outlined.SystemUpdate,
+                        title = stringResource(R.string.settings_update_current),
+                        supportingText = stringResource(
+                            R.string.settings_update_current_format,
+                            uiState.currentVersionName,
+                            uiState.currentVersionCode,
+                        ),
+                    )
+                }
+                item(key = "update_divider") {
+                    SettingsDivider()
+                }
+                item(key = "update_action") {
+                    UpdateAction(
+                        status = uiState.updateStatus,
+                        onCheckForUpdates = onCheckForUpdates,
+                    )
+                }
+                item(key = "bottom_inset") {
+                    Spacer(Modifier.navigationBarsPadding())
+                }
             }
         }
     }
@@ -204,6 +234,7 @@ private fun ThemeModeSelector(
             SegmentedButton(
                 selected = mode == selected,
                 onClick = { onSelect(mode) },
+                modifier = Modifier.clickCursor(),
                 shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
             ) {
                 Text(
@@ -251,7 +282,9 @@ private fun UpdateAction(
         Button(
             onClick = onCheckForUpdates,
             enabled = status != SettingsUpdateStatus.Checking,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickCursor(status != SettingsUpdateStatus.Checking),
         ) {
             Text(text = stringResource(R.string.settings_update_check))
         }
@@ -337,7 +370,9 @@ private fun ServerItem(
             Button(
                 onClick = onSave,
                 enabled = !uiState.isSaving && uiState.input != uiState.savedUrl,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickCursor(!uiState.isSaving && uiState.input != uiState.savedUrl),
             ) {
                 Text(
                     text = stringResource(R.string.settings_save),
@@ -348,6 +383,7 @@ private fun ServerItem(
             OutlinedIconButton(
                 onClick = onReset,
                 enabled = !uiState.isSaving,
+                modifier = Modifier.clickCursor(!uiState.isSaving),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Restore,

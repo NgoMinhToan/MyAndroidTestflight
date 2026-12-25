@@ -13,15 +13,18 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,11 +32,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -45,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,14 +76,17 @@ import androidx.compose.ui.unit.dp
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.FriendlySnackbarHost
 import dev.minhtoan.mytestflight.designsystem.components.HandleBar
+import dev.minhtoan.mytestflight.designsystem.components.HoverScrollbarBox
 import dev.minhtoan.mytestflight.designsystem.components.PillButton
 import dev.minhtoan.mytestflight.designsystem.components.PillStyle
 import dev.minhtoan.mytestflight.designsystem.components.ScreenState
 import dev.minhtoan.mytestflight.designsystem.components.SectionHeader
 import dev.minhtoan.mytestflight.designsystem.components.SheetSurface
+import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.components.headerBleed
-import dev.minhtoan.mytestflight.designsystem.components.sheetTopFade
+import dev.minhtoan.mytestflight.designsystem.components.onUnconsumedWheel
 import dev.minhtoan.mytestflight.designsystem.components.rememberSyncedTextFieldState
+import dev.minhtoan.mytestflight.designsystem.components.sheetTopFade
 import dev.minhtoan.mytestflight.designsystem.text.UiText
 import dev.minhtoan.mytestflight.designsystem.text.asString
 import dev.minhtoan.mytestflight.designsystem.tokens.AppAccentPalette
@@ -95,6 +104,7 @@ import dev.minhtoan.mytestflight.feature.applist.install.InstallStage
 import dev.minhtoan.mytestflight.feature.applist.install.InstallState
 import dev.minhtoan.mytestflight.feature.applist.search.filterApps
 import dev.minhtoan.mytestflight.feature.applist.ui.COLLAPSE_MAX_FLING_PROGRESS
+import dev.minhtoan.mytestflight.feature.applist.ui.WheelCollapse
 import dev.minhtoan.mytestflight.feature.applist.ui.formatShortFileSize
 import dev.minhtoan.mytestflight.feature.applist.ui.settleCollapseTarget
 import kotlin.math.roundToInt
@@ -114,6 +124,11 @@ fun AppListScreen(
     onOpenApp: (String) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    /** The app open in the detail pane beside this list, if there is one. */
+    selectedAppId: String? = null,
+    /** Landscape phones: shrink the hero so the list keeps most of the height. */
+    compactHeight: Boolean = false,
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -238,9 +253,22 @@ fun AppListScreen(
         headerOffsetPx = target
     }
 
+    val scope = rememberCoroutineScope()
+    val wheelCollapse = remember(scope, listState) {
+        WheelCollapse(
+            scope = scope,
+            content = listState,
+            progress = {
+                if (headerFullHeightPx > 0f) headerOffsetPx / headerFullHeightPx else 0f
+            },
+            onProgress = { headerOffsetPx = it * headerFullHeightPx },
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
+            .onUnconsumedWheel(wheelCollapse.onWheel)
             // Taps on empty space clear the search focus; child clickables consume their taps
             // first, so this only fires when nothing else handled the gesture.
             .pointerInput(focusManager) {
@@ -252,7 +280,10 @@ fun AppListScreen(
             ListHero(
                 apps = uiState.apps,
                 readyCount = readyCount,
+                isLoading = uiState.isLoading,
+                compact = compactHeight,
                 query = uiState.query,
+                onRefresh = onRefresh,
                 collapseOffsetPx = { headerOffsetPx },
                 onCollapsibleHeight = { headerFullHeightPx = it.toFloat() },
                 onQueryChange = onQueryChange,
@@ -264,7 +295,7 @@ fun AppListScreen(
                 HandleBar(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .padding(top = 14.dp, bottom = 4.dp),
+                        .padding(top = if (compactHeight) 8.dp else 14.dp, bottom = 4.dp),
                 )
                 AnimatedContent(
                     targetState = stateKey,
@@ -353,6 +384,8 @@ fun AppListScreen(
                         }
 
                         ListStateKey.Content -> ContentList(
+                            listState = listState,
+                            selectedAppId = selectedAppId,
                             query = uiState.query,
                             itemCount = visibleEntries.size,
                             rowModels = rowModels,
@@ -373,6 +406,7 @@ fun AppListScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .padding(bottom = 16.dp),
         )
     }
@@ -382,7 +416,10 @@ fun AppListScreen(
 private fun ListHero(
     apps: List<TestApp>,
     readyCount: Int,
+    isLoading: Boolean,
+    compact: Boolean,
     query: String,
+    onRefresh: () -> Unit,
     /** Read in layout/draw so collapsing the hero never recomposes it. */
     collapseOffsetPx: () -> Float,
     onCollapsibleHeight: (Int) -> Unit,
@@ -403,8 +440,9 @@ private fun ListHero(
                 .clipToBounds()
                 .collapseVertically(collapseOffsetPx),
         ) {
-            Column(
+            Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .onSizeChanged {
                         fullHeightPx = it.height.toFloat()
                         onCollapsibleHeight(it.height)
@@ -416,28 +454,55 @@ private fun ListHero(
                             1f
                         }
                     }
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp),
+                    .padding(
+                        start = 20.dp,
+                        end = 12.dp,
+                        top = if (compact) 4.dp else 18.dp,
+                        bottom = if (compact) 4.dp else 14.dp,
+                    ),
+                verticalAlignment = if (compact) Alignment.CenterVertically else Alignment.Top,
             ) {
-                Text(
-                    text = stringResource(R.string.list_kicker),
-                    style = FriendlyType.Kicker,
-                    color = MyTestflightTheme.colors.ink.copy(alpha = 0.82f),
-                )
-                Text(
-                    text = stringResource(R.string.apps_title),
-                    style = FriendlyType.Hero,
-                    color = MyTestflightTheme.colors.ink,
-                )
-                if (apps.isNotEmpty()) {
-                    Spacer(Modifier.height(7.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    if (!compact) {
+                        Text(
+                            text = stringResource(R.string.list_kicker),
+                            style = FriendlyType.Kicker,
+                            color = MyTestflightTheme.colors.ink.copy(alpha = 0.82f),
+                        )
+                    }
                     Text(
-                        text = pluralStringResource(
-                            R.plurals.list_ready_count,
-                            readyCount,
-                            readyCount,
+                        text = stringResource(R.string.apps_title),
+                        style = FriendlyType.Hero,
+                        color = MyTestflightTheme.colors.ink,
+                    )
+                    if (apps.isNotEmpty() && !compact) {
+                        Spacer(Modifier.height(7.dp))
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.list_ready_count,
+                                readyCount,
+                                readyCount,
+                            ),
+                            style = FriendlyType.Subtitle,
+                            color = MyTestflightTheme.colors.ink.copy(alpha = 0.9f),
+                        )
+                    }
+                }
+                // Pull to refresh needs a finger; a mouse gets a button.
+                IconButton(
+                    onClick = onRefresh,
+                    enabled = !isLoading,
+                    modifier = Modifier.clickCursor(!isLoading),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MyTestflightTheme.colors.ink,
+                        disabledContentColor = MyTestflightTheme.colors.ink.copy(alpha = 0.4f),
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = stringResource(
+                            R.string.refresh_content_description,
                         ),
-                        style = FriendlyType.Subtitle,
-                        color = MyTestflightTheme.colors.ink.copy(alpha = 0.9f),
                     )
                 }
             }
@@ -448,7 +513,7 @@ private fun ListHero(
             onFocusChange = onSearchFocusChanged,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
     }
 }
 
@@ -492,7 +557,10 @@ private fun SearchField(
         },
         trailingIcon = if (state.text.isNotEmpty()) {
             {
-                IconButton(onClick = { onQueryChange("") }) {
+                IconButton(
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier.clickCursor(),
+                ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
                         contentDescription = stringResource(
@@ -530,6 +598,8 @@ private fun SearchField(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ContentList(
+    listState: LazyListState,
+    selectedAppId: String?,
     query: String,
     itemCount: Int,
     rowModels: List<AppRowModel>,
@@ -542,62 +612,69 @@ private fun ContentList(
     onInstall: (TestApp, ResolvedBuild) -> Unit,
     onLaunchApp: (String) -> Unit,
 ) {
-    val listState = rememberLazyListState()
     PullToRefreshBox(
         isRefreshing = isLoading,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(nestedScrollConnection)
-                .sheetTopFade(
-                    scrollOffsetPx = {
-                        if (listState.firstVisibleItemIndex > 0) {
-                            Float.MAX_VALUE
+        HoverScrollbarBox(state = listState, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(nestedScrollConnection)
+                    .sheetTopFade(
+                        scrollOffsetPx = {
+                            if (listState.firstVisibleItemIndex > 0) {
+                                Float.MAX_VALUE
+                            } else {
+                                listState.firstVisibleItemScrollOffset.toFloat()
+                            }
+                        },
+                        color = MyTestflightTheme.colors.surface,
+                    ),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                item(key = "section", contentType = "section") {
+                    SectionHeader(
+                        title = if (query.isBlank()) {
+                            stringResource(R.string.list_all_apps)
                         } else {
-                            listState.firstVisibleItemScrollOffset.toFloat()
-                        }
-                    },
-                    color = MyTestflightTheme.colors.surface,
-                ),
-            contentPadding = PaddingValues(bottom = 16.dp),
-        ) {
-            item(key = "section", contentType = "section") {
-                SectionHeader(
-                    title = if (query.isBlank()) {
-                        stringResource(R.string.list_all_apps)
-                    } else {
-                        stringResource(R.string.list_results_for, query)
-                    },
-                    trailing = pluralStringResource(
-                        R.plurals.list_item_count,
-                        itemCount,
-                        itemCount,
-                    ),
-                    modifier = Modifier.padding(
-                        start = 18.dp,
-                        end = 18.dp,
-                        top = 2.dp,
-                        bottom = 6.dp,
-                    ),
-                )
-            }
-            items(
-                items = rowModels,
-                key = { model -> model.app.id },
-                contentType = { "app" },
-            ) { model ->
-                AppRow(
-                    model = model,
-                    installBusy = installBusy,
-                    rowInstall = installState.takeIf { it.appId == model.app.id },
-                    onOpenDetail = onOpenApp,
-                    onInstall = onInstall,
-                    onLaunchApp = onLaunchApp,
-                )
+                            stringResource(R.string.list_results_for, query)
+                        },
+                        trailing = pluralStringResource(
+                            R.plurals.list_item_count,
+                            itemCount,
+                            itemCount,
+                        ),
+                        modifier = Modifier.padding(
+                            start = 18.dp,
+                            end = 18.dp,
+                            top = 2.dp,
+                            bottom = 6.dp,
+                        ),
+                    )
+                }
+                items(
+                    items = rowModels,
+                    key = { model -> model.app.id },
+                    contentType = { "app" },
+                ) { model ->
+                    AppRow(
+                        model = model,
+                        installBusy = installBusy,
+                        rowInstall = installState.takeIf { it.appId == model.app.id },
+                        onOpenDetail = onOpenApp,
+                        onInstall = onInstall,
+                        onLaunchApp = onLaunchApp,
+                        selected = model.app.id == selectedAppId,
+                    )
+                }
+                // Next to the navigation rail nothing else keeps the last row off the system bar;
+                // above the bottom bar this inset is already consumed and takes no space.
+                item(key = "bottom_inset", contentType = "inset") {
+                    Spacer(Modifier.navigationBarsPadding())
+                }
             }
         }
     }

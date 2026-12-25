@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -37,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,8 +54,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,14 +69,18 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import dev.minhtoan.mytestflight.designsystem.MyTestflightTheme
 import dev.minhtoan.mytestflight.designsystem.components.FriendlySnackbarHost
 import dev.minhtoan.mytestflight.designsystem.components.HandleBar
+import dev.minhtoan.mytestflight.designsystem.components.HoverScrollbarBox
 import dev.minhtoan.mytestflight.designsystem.components.PillButton
 import dev.minhtoan.mytestflight.designsystem.components.ScreenState
 import dev.minhtoan.mytestflight.designsystem.components.SectionHeader
 import dev.minhtoan.mytestflight.designsystem.components.SheetSurface
+import dev.minhtoan.mytestflight.designsystem.components.clickCursor
 import dev.minhtoan.mytestflight.designsystem.components.headerBleed
+import dev.minhtoan.mytestflight.designsystem.components.onUnconsumedWheel
 import dev.minhtoan.mytestflight.designsystem.components.sheetTopFade
 import dev.minhtoan.mytestflight.designsystem.text.asString
 import dev.minhtoan.mytestflight.designsystem.tokens.AppAccentPalette
@@ -95,34 +102,40 @@ import dev.minhtoan.mytestflight.feature.applist.R
 import dev.minhtoan.mytestflight.feature.applist.install.InstallStage
 import dev.minhtoan.mytestflight.feature.applist.install.InstallState
 import dev.minhtoan.mytestflight.feature.applist.ui.COLLAPSE_MAX_FLING_PROGRESS
+import dev.minhtoan.mytestflight.feature.applist.ui.WheelCollapse
 import dev.minhtoan.mytestflight.feature.applist.ui.installActionDescription
 import dev.minhtoan.mytestflight.feature.applist.ui.installActionLabel
 import dev.minhtoan.mytestflight.feature.applist.ui.rememberFormattedPublishedDate
 import dev.minhtoan.mytestflight.feature.applist.ui.rememberShortFileSize
 import dev.minhtoan.mytestflight.feature.applist.ui.settleCollapseTarget
-import coil3.compose.AsyncImage
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val EXPANDED_NAME_SP = 29f
+private const val COMPACT_NAME_SP = 22f
 private const val COLLAPSED_NAME_SP = 16f
 private const val EXPANDED_ICON_LETTER_SP = 28f
 private const val COLLAPSED_ICON_LETTER_SP = 14f
 
 private val ExpandedIconSize = 76.dp
+private val CompactIconSize = 56.dp
+private val CollapsedIconSize = 28.dp
 
 @Composable
 fun AppDetailScreen(
     uiState: AppDetailUiState,
     installState: InstallState,
     snackbarHostState: SnackbarHostState,
-    onBack: () -> Unit,
+    /** `null` when the catalog is visible beside this screen, so there is nothing to go back to. */
+    onBack: (() -> Unit)?,
     onRetry: () -> Unit,
     onInstall: (ResolvedBuild) -> Unit,
     onLaunchApp: () -> Unit,
     onUninstall: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Landscape phones: put the name beside the icon so the versions keep most of the height. */
+    compactHeight: Boolean = false,
 ) {
     val model = uiState.model
     val details = model?.details
@@ -193,9 +206,21 @@ fun AppDetailScreen(
         }
     }
 
+    val contentScroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val wheelCollapse = remember(scope, contentScroll) {
+        WheelCollapse(
+            scope = scope,
+            content = contentScroll,
+            progress = { headerProgress },
+            onProgress = { headerProgress = it },
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
+            .onUnconsumedWheel(wheelCollapse.onWheel)
             .nestedScroll(headerNestedScroll)
             .drawBehind { drawRect(accent) },
     ) {
@@ -208,6 +233,7 @@ fun AppDetailScreen(
                     if (range != collapseRangePx) collapseRangePx = range
                 },
                 onBack = onBack,
+                compact = compactHeight,
                 installState = installState,
                 onInstall = onInstall,
                 onLaunchApp = onLaunchApp,
@@ -219,10 +245,11 @@ fun AppDetailScreen(
                 HandleBar(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .padding(top = 14.dp, bottom = 4.dp),
+                        .padding(top = if (compactHeight) 8.dp else 14.dp, bottom = 4.dp),
                 )
                 when {
                     model != null -> DetailContent(
+                        scrollState = contentScroll,
                         model = model,
                         installState = installState,
                         onInstall = onInstall,
@@ -273,13 +300,16 @@ fun AppDetailScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .padding(bottom = 16.dp),
         )
     }
 }
 
-private fun nameScaleAt(progress: Float): Float =
-    1f + (COLLAPSED_NAME_SP / EXPANDED_NAME_SP - 1f) * progress
+private fun nameScaleAt(progress: Float, compact: Boolean): Float {
+    val expandedSp = if (compact) COMPACT_NAME_SP else EXPANDED_NAME_SP
+    return (expandedSp + (COLLAPSED_NAME_SP - expandedSp) * progress) / EXPANDED_NAME_SP
+}
 
 private fun iconLetterScaleAt(progress: Float): Float =
     1f + (COLLAPSED_ICON_LETTER_SP / EXPANDED_ICON_LETTER_SP - 1f) * progress
@@ -291,7 +321,8 @@ private fun DetailHeader(
     /** Read in layout/draw so the drag never recomposes this header. */
     progress: () -> Float,
     onCollapseRangeChanged: (Float) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
+    compact: Boolean,
     installState: InstallState,
     onInstall: (ResolvedBuild) -> Unit,
     onLaunchApp: () -> Unit,
@@ -353,7 +384,7 @@ private fun DetailHeader(
     ) {
         Layout(
             content = {
-                BackButton(onBack)
+                if (onBack != null) BackButton(onBack) else Spacer(Modifier)
                 Text(
                     text = developerLabel.uppercase(Locale.getDefault()),
                     style = FriendlyType.DetailOverline,
@@ -414,7 +445,7 @@ private fun DetailHeader(
                     // then move with the rest of the header instead of re-laying out (and
                     // snapping) every frame.
                     modifier = Modifier.graphicsLayer {
-                        val scale = nameScaleAt(progress())
+                        val scale = nameScaleAt(progress(), compact)
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
@@ -520,7 +551,11 @@ private fun DetailHeader(
             val collapse = progress()
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val back = measurables[0].measure(loose)
-            val iconSize = (76f + (28f - 76f) * collapse).dp
+            val hasBack = back.width > 0
+            // Without a back button a compact header has nothing to put above the icon.
+            val hasTopRow = hasBack || !compact
+            val expandedIconSize = if (compact) CompactIconSize else ExpandedIconSize
+            val iconSize = expandedIconSize + (CollapsedIconSize - expandedIconSize) * collapse
             val icon = measurables[2].measure(
                 Constraints.fixed(iconSize.roundToPx(), iconSize.roundToPx()),
             )
@@ -530,7 +565,7 @@ private fun DetailHeader(
 
             val rowHeight = 44.dp.roundToPx()
             val bottomPadding = 6.dp.roundToPx()
-            val gapAfterRow = 18.dp.roundToPx()
+            val gapAfterRow = (if (compact) 6.dp else 18.dp).roundToPx()
             val gapIconName = 14.dp.roundToPx()
             val gapNamePackage = 5.dp.roundToPx()
             val gapPackageTags = 12.dp.roundToPx()
@@ -551,27 +586,39 @@ private fun DetailHeader(
                 ),
             )
 
-            val expandedIconY = rowHeight + gapAfterRow
-            val collapsedIconX = back.width + 10.dp.roundToPx()
+            val expandedIconY = if (hasTopRow) rowHeight + gapAfterRow else 0
+            val collapsedIconX = if (hasBack) back.width + 10.dp.roundToPx() else 0
             val iconX = collapsedIconX * collapse
             val collapsedNameX = iconX + icon.width + 8.dp.roundToPx()
-            val nameX = collapsedNameX * collapse
+            // Compact headers keep the name beside the icon at every stage of the collapse.
+            val expandedNameX = if (compact) expandedIconSize.roundToPx() + gapIconName else 0
+            val nameX = expandedNameX + (collapsedNameX - expandedNameX) * collapse
             // The title is measured once at its expanded size and drawn scaled down. Measure
             // it un-scaled wide enough that the scaled glyphs can still fill the collapsed
             // slot and ellipsize before the action chip.
-            val nameScale = nameScaleAt(collapse)
+            val nameScale = nameScaleAt(collapse, compact)
             val nameMaxWidth = (
                 (constraints.maxWidth - nameX - reservedActionWidth) / nameScale
                 )
                 .roundToInt()
                 .coerceAtLeast(1)
             val name = measurables[3].measure(loose.copy(maxWidth = nameMaxWidth))
-            val packageText = measurables[4].measure(loose)
+            val packageText = measurables[4].measure(
+                loose.copy(maxWidth = (constraints.maxWidth - expandedNameX).coerceAtLeast(0)),
+            )
             val tags = measurables[5].measure(loose)
 
-            val expandedNameY = expandedIconY + ExpandedIconSize.roundToPx() + gapIconName
-            val expandedPackageY = expandedNameY + name.height + gapNamePackage
-            val expandedTagsY = expandedPackageY + packageText.height + gapPackageTags
+            val expandedIconBottom = expandedIconY + expandedIconSize.roundToPx()
+            val expandedNameHeight = (name.height * nameScaleAt(0f, compact)).roundToInt()
+            val expandedNameY = if (compact) {
+                val textHeight = expandedNameHeight + gapNamePackage + packageText.height
+                expandedIconY + (expandedIconSize.roundToPx() - textHeight) / 2
+            } else {
+                expandedIconBottom + gapIconName
+            }
+            val expandedPackageY = expandedNameY + expandedNameHeight + gapNamePackage
+            val expandedTagsY =
+                maxOf(expandedIconBottom, expandedPackageY + packageText.height) + gapPackageTags
             val expandedActionsY = expandedTagsY + tags.height + gapTagsActions
             val actionRowHeight = maxOf(
                 primaryAction.height,
@@ -611,13 +658,15 @@ private fun DetailHeader(
 
             layout(constraints.maxWidth, height) {
                 back.place(0, (rowHeight - back.height) / 2)
-                developer.place(
-                    constraints.maxWidth - developer.width,
-                    (rowHeight - developer.height) / 2,
-                )
+                if (hasTopRow) {
+                    developer.place(
+                        if (hasBack) constraints.maxWidth - developer.width else 0,
+                        (rowHeight - developer.height) / 2,
+                    )
+                }
                 icon.place(iconX.roundToInt(), iconY.roundToInt())
                 name.place(nameX.roundToInt(), nameY.roundToInt())
-                packageText.place(0, expandedPackageY)
+                packageText.place(expandedNameX, expandedPackageY)
                 tags.place(0, expandedTagsY)
                 primaryAction.place(actionX.roundToInt(), actionY.roundToInt())
                 secondaryAction.place(secondaryX, secondaryY.roundToInt())
@@ -635,6 +684,7 @@ private fun BackButton(onBack: () -> Unit) {
             .size(34.dp)
             .clip(CircleShape)
             .background(MyTestflightTheme.colors.heroOverlay(0.6f))
+            .clickCursor()
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(
@@ -713,6 +763,7 @@ private fun HeaderActionChip(
         modifier = modifier
             .clip(PillShape)
             .background(container)
+            .clickCursor(enabled && state == null)
             .clickable(
                 enabled = enabled && state == null,
                 role = Role.Button,
@@ -729,6 +780,7 @@ private fun HeaderActionChip(
 
 @Composable
 private fun DetailContent(
+    scrollState: ScrollState,
     model: AppDetailModel,
     installState: InstallState,
     onInstall: (ResolvedBuild) -> Unit,
@@ -741,73 +793,75 @@ private fun DetailContent(
     val versionsByName = remember(model.versions) {
         model.versions.associateBy { state -> state.version.versionName }
     }
-    val scrollState = rememberScrollState()
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            // Content sliding under the handle dissolves into the sheet instead of being
-            // sliced by the gap above it.
-            .sheetTopFade(
-                scrollOffsetPx = { scrollState.value.toFloat() },
-                color = MyTestflightTheme.colors.surface,
-            ),
-    ) {
-        Column(
+    HoverScrollbarBox(state = scrollState, modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(
             modifier = Modifier
-                .verticalScroll(scrollState)
-                // Keep a 1dp scroll range even when the content is shorter than the sheet so a
-                // drag always reaches the nested-scroll connection and collapses the header.
-                .heightIn(min = maxHeight + 1.dp)
-                .padding(start = 18.dp, end = 18.dp),
+                .fillMaxSize()
+                // Content sliding under the handle dissolves into the sheet instead of being
+                // sliced by the gap above it.
+                .sheetTopFade(
+                    scrollOffsetPx = { scrollState.value.toFloat() },
+                    color = MyTestflightTheme.colors.surface,
+                ),
         ) {
-        Text(
-            text = stringResource(R.string.detail_about_title).uppercase(Locale.getDefault()),
-            style = FriendlyType.Overline,
-            color = MyTestflightTheme.colors.muted,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = details.app.description.ifBlank {
-                stringResource(R.string.detail_no_description)
-            },
-            style = FriendlyType.Body,
-            color = MyTestflightTheme.colors.body,
-        )
-        Spacer(Modifier.height(16.dp))
-        SectionHeader(
-            title = stringResource(R.string.detail_versions_section),
-            trailing = pluralStringResource(
-                R.plurals.detail_versions_count,
-                details.versions.size,
-                details.versions.size,
-            ),
-        )
-        Spacer(Modifier.height(10.dp))
-        if (details.versions.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(scrollState)
+                    // Keep a 1dp scroll range even when the content is shorter than the sheet so a
+                    // drag always reaches the nested-scroll connection and collapses the header.
+                    .heightIn(min = maxHeight + 1.dp)
+                    .padding(start = 18.dp, end = 18.dp),
+            ) {
             Text(
-                text = stringResource(R.string.detail_no_versions),
-                style = FriendlyType.Body,
-                color = MyTestflightTheme.colors.rowMeta,
+                text = stringResource(R.string.detail_about_title).uppercase(Locale.getDefault()),
+                style = FriendlyType.Overline,
+                color = MyTestflightTheme.colors.muted,
             )
-        } else {
-            details.versions.forEach { version ->
-                VersionCard(
-                    appName = details.app.name,
-                    version = version,
-                    build = versionsByName[version.versionName]?.build,
-                    isLatest = version.versionName == latestName,
-                    isInstalled = model.isInstalledVersion(version),
-                    rowInstall = installState.takeIf {
-                        it.appId == details.app.id && it.versionName == version.versionName
-                    },
-                    installBusy = installState.isActive,
-                    onInstall = onInstall,
-                    onLaunch = onLaunchApp,
-                    onUninstall = onUninstall,
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = details.app.description.ifBlank {
+                    stringResource(R.string.detail_no_description)
+                },
+                style = FriendlyType.Body,
+                color = MyTestflightTheme.colors.body,
+            )
+            Spacer(Modifier.height(16.dp))
+            SectionHeader(
+                title = stringResource(R.string.detail_versions_section),
+                trailing = pluralStringResource(
+                    R.plurals.detail_versions_count,
+                    details.versions.size,
+                    details.versions.size,
+                ),
+            )
+            Spacer(Modifier.height(10.dp))
+            if (details.versions.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.detail_no_versions),
+                    style = FriendlyType.Body,
+                    color = MyTestflightTheme.colors.rowMeta,
                 )
+            } else {
+                details.versions.forEach { version ->
+                    VersionCard(
+                        appName = details.app.name,
+                        version = version,
+                        build = versionsByName[version.versionName]?.build,
+                        isLatest = version.versionName == latestName,
+                        isInstalled = model.isInstalledVersion(version),
+                        rowInstall = installState.takeIf {
+                            it.appId == details.app.id && it.versionName == version.versionName
+                        },
+                        installBusy = installState.isActive,
+                        onInstall = onInstall,
+                        onLaunch = onLaunchApp,
+                        onUninstall = onUninstall,
+                    )
+                }
             }
-        }
-        Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.navigationBarsPadding())
+            }
         }
     }
 }
