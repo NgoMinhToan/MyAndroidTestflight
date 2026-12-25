@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import dev.minhtoan.mytestflight.domain.di.ApplicationScope
 import dev.minhtoan.mytestflight.domain.update.AppInfoProvider
@@ -52,14 +53,14 @@ class UpdateControllerImpl @Inject constructor(
 
     private var checkJob: Job? = null
     private var downloadJob: Job? = null
-    private var autoChecked = false
+    private val throttle = AutoCheckThrottle()
 
     /** Bumped on cancel/new download so late progress ticks cannot overwrite a reset state. */
     private var downloadGeneration = 0
 
-    override fun autoCheckOnStart() {
-        if (autoChecked) return
-        autoChecked = true
+    override fun autoCheck() {
+        // An open dialog is already about an update; do not change it under the user's finger.
+        if (_isDialogVisible.value || !throttle.isDue(SystemClock.elapsedRealtime())) return
         check(manual = false)
     }
 
@@ -107,7 +108,7 @@ class UpdateControllerImpl @Inject constructor(
     override fun dismissDialog() {
         when (val current = _state.value) {
             is UpdateState.Available -> {
-                // "Later": remember this version so the next cold start stays quiet. The
+                // "Later": remember this version so automatic checks stay quiet. The
                 // settings button still runs a manual check and shows the dialog again.
                 store.saveDismissedVersionName(current.release.versionName)
                 _isDialogVisible.value = false
@@ -134,7 +135,7 @@ class UpdateControllerImpl @Inject constructor(
             is UpdateState.Failed,
             -> _isDialogVisible.value = true
 
-            // A notification tap can race the automatic cold-start check; show the dialog now
+            // A notification tap can race the automatic check; show the dialog now
             // so it is already up when the check finishes.
             UpdateState.Checking -> _isDialogVisible.value = true
 
@@ -170,20 +171,22 @@ class UpdateControllerImpl @Inject constructor(
     private fun check(manual: Boolean) {
         if (checkJob?.isActive == true || downloadJob?.isActive == true) return
 
+        throttle.onChecked(SystemClock.elapsedRealtime())
         val previous = _state.value
         _state.value = UpdateState.Checking
         checkJob = scope.launch {
             checkForUpdate().fold(
                 onSuccess = { check -> onCheckSuccess(check, manual, previous) },
                 onFailure = { error ->
+                    throttle.onFailed()
                     val mapped = (error as? UpdateException)?.error ?: UpdateError.Unexpected
                     if (manual) {
                         _state.value = UpdateState.Failed(previous.releaseOrNull(), mapped)
                         _isDialogVisible.value = true
                         notifications.notifyError(mapped)
                     } else {
-                        // Automatic checks never interrupt the user.
-                        _state.value = restoreState()
+                        // Automatic checks never interrupt the user or forget a known update.
+                        _state.value = previous
                     }
                 },
             )

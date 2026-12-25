@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         foregroundTracker.onActivityStarted()
+        updateController.autoCheck()
     }
 
     override fun onStop() {
